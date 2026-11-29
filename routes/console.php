@@ -126,3 +126,10 @@ Schedule::command('tasks:automation')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->onOneServer();
+
+// مكتبة الملفات: حذف نهائي لملفات السلة الأقدم من LIBRARY_TRASH_DAYS
+// (من النظام ومن جوجل درايف) — يومياً ٣:٣٠ صباحاً بعد النسخة الاحتياطية.
+Schedule::command('library:purge-trash')
+    ->dailyAt('03:30')
+    ->withoutOverlapping()
+    ->onOneServer();
