@@ -86,6 +86,7 @@
                     <a class="nav-link py-2 px-3" href="#sec-short-links"><i class="fa-solid fa-link"></i><span class="toc-text">الروابط المختصرة والإحصائيات</span></a>
                     <a class="nav-link py-2 px-3" href="#sec-reports"><i class="fa-solid fa-chart-pie"></i><span class="toc-text">التقارير</span><span class="badge bg-label-success ms-1">جديد</span></a>
                     <a class="nav-link py-2 px-3" href="#sec-tasks"><i class="fa-solid fa-list-check"></i><span class="toc-text">المهام والمشاريع</span><span class="badge bg-label-success ms-1">جديد</span></a>
+                    <a class="nav-link py-2 px-3" href="#sec-library"><i class="fa-solid fa-folder-tree"></i><span class="toc-text">مكتبة الملفات</span><span class="badge bg-label-success ms-1">جديد</span></a>
 
                     <hr class="my-2">
                     <div class="px-3 pb-1"><small class="text-muted fw-bold">الحوكمة والأمان</small></div>
@@ -1724,6 +1725,50 @@
             </div>
         </div>
 
+        {{-- مكتبة الملفات --}}
+        <div class="card border-0 shadow-sm mb-4" id="sec-library">
+            <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="card-title mb-0 fw-bold text-primary">
+                    <i class="fa-solid fa-folder-tree me-2"></i> مكتبة الملفات
+                </h5>
+                <span class="badge bg-label-success font-monospace">جديد</span>
+            </div>
+            <div class="card-body pt-4">
+
+                <p class="text-muted mb-4">
+                    مكان واحد لملفات الشركة (خطط، سياسات، عقود، نماذج، محاضر...) في فولدرات.
+                    <strong>كل الملفات ظاهرة لأي مشرف عنده صلاحية عرض المكتبة</strong> — مفيش عزل بالفرع هنا،
+                    فمدير الفرع بيشوف ملفات الشركة كلها لو أخد الصلاحية.
+                    الملفات نفسها متخزنة على <strong>حساب Google Drive واحد للشركة</strong>، ومحدش بيدخل عليه —
+                    كل الوصول من خلال النظام وصلاحياته.
+                </p>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle">
+                        <thead><tr><th style="width:26%">العملية</th><th>إزاي بتشتغل</th><th style="width:24%">الصلاحية</th></tr></thead>
+                        <tbody>
+                            <tr><td class="fw-bold">التصفح والبحث والمعاينة</td><td class="small">شجرة الفولدرات، عرض قائمة أو شبكة، بحث في المكتبة كلها بالاسم والوصف والوسوم، وفلتر بنوع الملف. معاينة PDF والصور جوّه الصفحة.</td><td><code dir="ltr">library_show</code></td></tr>
+                            <tr><td class="fw-bold">التحميل</td><td class="small">منفصل عن العرض: ممكن حد يشوف ويعاين من غير ما ينزّل. كل تحميل بيتسجّل (مين وإمتى).</td><td><code dir="ltr">library_download</code></td></tr>
+                            <tr><td class="fw-bold">الرفع والروابط</td><td class="small">سحب وإفلات أكتر من ملف (حتى {{ (int) round(config('library.max_kb') / 1024) }}MB للملف). ولو في ملف بنفس المحتوى موجود قبل كده بيظهر تنبيه. الرابط الخارجي (Google Doc / Sheet) بيتحفظ بفولدره ووسومه زي أي ملف.</td><td><code dir="ltr">library_upload</code></td></tr>
+                            <tr><td class="fw-bold">التعديل والنقل والنسخ</td><td class="small">الاسم والوصف والوسوم، النقل لفولدر تاني (فردي أو جماعي)، رفع نسخة جديدة مع الاحتفاظ بالقديمة، والرجوع لأي نسخة.</td><td><code dir="ltr">library_update</code></td></tr>
+                            <tr><td class="fw-bold">الفولدرات</td><td class="small">إنشاء وتعديل ونقل. الحذف للفولدر الفاضي بس، ومينفعش فولدرين بنفس الاسم في نفس المكان.</td><td><code dir="ltr">library_folder_manage</code></td></tr>
+                            <tr><td class="fw-bold">السلة</td><td class="small">الحذف بينقل الملف للسلة. الاسترجاع بيرجّعه مكانه، والحذف النهائي بيمسحه من النظام ومن درايف بكل نسخه. الملفات بتتمسح تلقائياً بعد {{ (int) config('library.trash_days') }} يوم.</td><td><code dir="ltr">library_delete</code> · <code dir="ltr">library_trash</code> · <code dir="ltr">library_restore</code> · <code dir="ltr">library_force_delete</code></td></tr>
+                            <tr><td class="fw-bold">سجل الحركات</td><td class="small">في لوحة تفاصيل كل ملف: مين رفعه وعدّله ونقله ونزّله، ومتاح كمان من <a href="#sec-activity-log">سجل الحركات</a>.</td><td><code dir="ltr">library_activity</code></td></tr>
+                            <tr><td class="fw-bold">ربط Google Drive</td><td class="small">من إعدادات المكتبة: ربط الحساب مرة واحدة، وإعادة الربط أو إلغاؤه. لو الربط وقف (الصلاحية اتلغت من حساب جوجل) بيوصل إشعار للمسؤولين، والرفع والتحميل بيقفوا لحد إعادة الربط.</td><td><code dir="ltr">library_settings</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info small mb-0">
+                    <i class="fa-solid fa-shield-halved me-1"></i>
+                    النظام بيطلب صلاحية <code dir="ltr">drive.file</code> بس: بيشوف الملفات اللي هو رفعها، ومايقدرش يوصل لأي ملفات تانية على حساب جوجل.
+                    الشجرة اللي بتشوفها في المكتبة متخزنة في قاعدة البيانات، وعلى درايف الملفات متقسمة فولدر لكل شهر جوّه فولدر
+                    <code dir="ltr">{{ config('library.google.root_folder') }}</code>.
+                </div>
+
+            </div>
+        </div>
+
         {{-- الأدوار والصلاحيات --}}
         @php($rolePresets = \App\Services\Role\RolePresets::all())
         <div class="card border-0 shadow-sm mb-4" id="sec-roles">
@@ -2401,6 +2446,10 @@ PUSHER_APP_CLUSTER=eu</pre>
                             <tr>
                                 <td><code class="small" dir="ltr">php artisan tasks:automation</code></td>
                                 <td class="small">أتمتة <a href="#sec-tasks">المهام</a>: إنشاء المهام المتكررة، تذكير قرب التسليم، تنبيه المتأخرة، تذكير تحديث النسبة، وقفل العدّادات المنسية (تلقائية كل 5 دقائق — آمنة لو اتشغّلت أكتر من مرة، مابتكرّرش حاجة)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="small" dir="ltr">php artisan library:purge-trash</code></td>
+                                <td class="small">حذف نهائي لملفات <a href="#sec-library">سلة المكتبة</a> الأقدم من {{ (int) config('library.trash_days') }} يوم — من النظام ومن Google Drive (تلقائية 3:30 صباحاً)</td>
                             </tr>
                             <tr>
                                 <td><code class="small" dir="ltr">php artisan realtime:test</code></td>
