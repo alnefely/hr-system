@@ -191,6 +191,33 @@
             </li>
         @endif
 
+        {{-- مكتبة ملفات الشركة --}}
+        @if (admin_can('library_show') || admin_can('library_trash') || admin_can('library_settings'))
+            <li class="menu-item {{ request()->is('admin/library*') ? 'active open' : '' }}">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <div>{{ __('library.title') }}</div>
+                </a>
+                <ul class="menu-sub">
+                    @if (admin_can('library_show'))
+                        <li class="menu-item {{ request()->is('admin/library') || request()->is('admin/library/files*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.library.index') }}" class="menu-link"><div>{{ __('library.files') }}</div></a>
+                        </li>
+                    @endif
+                    @if (admin_can('library_trash'))
+                        <li class="menu-item {{ request()->is('admin/library/trash*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.library.trash') }}" class="menu-link"><div>{{ __('library.trash') }}</div></a>
+                        </li>
+                    @endif
+                    @if (admin_can('library_settings'))
+                        <li class="menu-item {{ request()->is('admin/library/settings*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.library.settings') }}" class="menu-link"><div>{{ __('library.settings') }}</div></a>
+                        </li>
+                    @endif
+                </ul>
+            </li>
+        @endif
+
         @if (admin_can('payroll_show'))
             <li class="menu-item {{ request()->is('admin/payrolls*') ? 'active' : '' }}">
                 <a href="{{ route('admin.payrolls.index') }}" class="menu-link">

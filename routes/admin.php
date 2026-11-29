@@ -6,6 +6,11 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\AuthAdminController;
 use App\Http\Controllers\Admin\CustomerSourceController;
 use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\Library\LibraryController;
+use App\Http\Controllers\Admin\Library\LibraryDriveController;
+use App\Http\Controllers\Admin\Library\LibraryFileController;
+use App\Http\Controllers\Admin\Library\LibraryFolderController;
+use App\Http\Controllers\Admin\Library\LibraryTrashController;
 use App\Http\Controllers\Admin\LinkController;
 use App\Http\Controllers\Admin\LinkStatsController;
 use App\Http\Controllers\Admin\RoleController;
@@ -713,3 +718,43 @@ Route::resource('/project-templates', ProjectTemplateController::class)
         'update'  => 'project-templates.update',
         'destroy' => 'project-templates.destroy',
     ])->middleware('AdminPermission:project_template_manage');
+
+/*
+|--------------------------------------------------------------------------
+| مكتبة ملفات الشركة
+|--------------------------------------------------------------------------
+| كل الملفات ظاهرة لأي حد عنده library_show (مفيش عزل بالفرع).
+| المسارات الثابتة (move / trash / settings) قبل اللي فيها {file} و {folder}.
+*/
+Route::prefix('library')->name('library.')->group(function () {
+    Route::get('/', [LibraryController::class, 'index'])->name('index')->middleware('AdminPermission:library_show');
+
+    // الإعدادات وربط Google Drive
+    Route::get('/settings', [LibraryDriveController::class, 'index'])->name('settings')->middleware('AdminPermission:library_settings');
+    Route::get('/drive/connect', [LibraryDriveController::class, 'connect'])->name('drive.connect')->middleware('AdminPermission:library_settings');
+    Route::get('/drive/callback', [LibraryDriveController::class, 'callback'])->name('drive.callback')->middleware('AdminPermission:library_settings');
+    Route::post('/drive/disconnect', [LibraryDriveController::class, 'disconnect'])->name('drive.disconnect')->middleware('AdminPermission:library_settings');
+
+    // السلة
+    Route::get('/trash', [LibraryTrashController::class, 'index'])->name('trash')->middleware('AdminPermission:library_trash');
+    Route::post('/trash/restore', [LibraryTrashController::class, 'restore'])->name('trash.restore')->middleware('AdminPermission:library_restore');
+    Route::delete('/trash', [LibraryTrashController::class, 'destroy'])->name('trash.destroy')->middleware('AdminPermission:library_force_delete');
+
+    // الفولدرات
+    Route::post('/folders', [LibraryFolderController::class, 'store'])->name('folders.store')->middleware('AdminPermission:library_folder_manage');
+    Route::put('/folders/{folder}', [LibraryFolderController::class, 'update'])->whereNumber('folder')->name('folders.update')->middleware('AdminPermission:library_folder_manage');
+    Route::post('/folders/{folder}/move', [LibraryFolderController::class, 'move'])->whereNumber('folder')->name('folders.move')->middleware('AdminPermission:library_folder_manage');
+    Route::delete('/folders/{folder}', [LibraryFolderController::class, 'destroy'])->whereNumber('folder')->name('folders.destroy')->middleware('AdminPermission:library_folder_manage');
+
+    // الملفات والروابط
+    Route::post('/files', [LibraryFileController::class, 'store'])->name('files.store')->middleware('AdminPermission:library_upload');
+    Route::post('/links', [LibraryFileController::class, 'storeLink'])->name('links.store')->middleware('AdminPermission:library_upload');
+    Route::post('/files/move', [LibraryFileController::class, 'move'])->name('files.move')->middleware('AdminPermission:library_update');
+    Route::delete('/files', [LibraryFileController::class, 'destroy'])->name('files.destroy')->middleware('AdminPermission:library_delete');
+    Route::get('/files/{file}', [LibraryController::class, 'show'])->whereNumber('file')->name('files.show')->middleware('AdminPermission:library_show');
+    Route::put('/files/{file}', [LibraryFileController::class, 'update'])->whereNumber('file')->name('files.update')->middleware('AdminPermission:library_update');
+    Route::get('/files/{file}/preview', [LibraryFileController::class, 'preview'])->whereNumber('file')->name('files.preview')->middleware('AdminPermission:library_show');
+    Route::get('/files/{file}/download', [LibraryFileController::class, 'download'])->whereNumber('file')->name('files.download')->middleware('AdminPermission:library_download');
+    Route::post('/files/{file}/versions', [LibraryFileController::class, 'storeVersion'])->whereNumber('file')->name('files.versions.store')->middleware('AdminPermission:library_update');
+    Route::post('/files/{file}/versions/{version}/use', [LibraryFileController::class, 'useVersion'])->whereNumber(['file', 'version'])->name('files.versions.use')->middleware('AdminPermission:library_update');
+});
