@@ -59,6 +59,17 @@ return [
         'task_label_manage'       => 'Manage Task Labels',
         'task_recurrence_manage'  => 'Manage Recurring Tasks',
         'task_report'             => 'Task & Performance Reports',
+        'library_show'            => 'View library & preview files',
+        'library_download'        => 'Download files',
+        'library_upload'          => 'Upload files & links',
+        'library_update'          => 'Edit, move & upload new versions',
+        'library_folder_manage'   => 'Manage folders',
+        'library_delete'          => 'Move files to trash',
+        'library_trash'           => 'View library trash',
+        'library_restore'         => 'Restore from trash',
+        'library_force_delete'    => 'Permanent delete (also from Google Drive)',
+        'library_activity'        => 'File activity log',
+        'library_settings'        => 'Google Drive connection & library settings',
 ],
 
     // شرح الحقول (أيقونة ؟ جنب العنوان)

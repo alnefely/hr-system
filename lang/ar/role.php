@@ -67,6 +67,17 @@ return [
         'task_label_manage'       => 'إدارة تصنيفات المهام',
         'task_recurrence_manage'  => 'إدارة المهام المتكررة',
         'task_report'             => 'تقارير المهام والأداء',
+        'library_show'            => 'عرض المكتبة ومعاينة الملفات',
+        'library_download'        => 'تحميل الملفات',
+        'library_upload'          => 'رفع ملفات وروابط',
+        'library_update'          => 'تعديل ونقل ورفع نسخ جديدة',
+        'library_folder_manage'   => 'إدارة الفولدرات',
+        'library_delete'          => 'نقل الملفات للسلة',
+        'library_trash'           => 'عرض سلة المكتبة',
+        'library_restore'         => 'استرجاع من السلة',
+        'library_force_delete'    => 'حذف نهائي (ومن جوجل درايف)',
+        'library_activity'        => 'سجل حركات الملفات',
+        'library_settings'        => 'ربط جوجل درايف وإعدادات المكتبة',
 ],
 
     // شرح الحقول (أيقونة ؟ جنب العنوان)

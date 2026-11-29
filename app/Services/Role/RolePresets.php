@@ -100,6 +100,8 @@ final class RolePresets
             'admin_create', 'admin_update', 'admin_delete',
             'role_create', 'role_update', 'role_delete',
             'setting_update', 'setting_clear_cache',
+            // ربط حساب Google Drive بالمكتبة
+            'library_settings',
         ];
 
         return self::make(array_filter(
@@ -128,6 +130,7 @@ final class RolePresets
             'report_employee_statement',
             'report_documents',
             ...self::taskManagement(),
+            ...self::actions('library', ['show', 'download']),
         ]);
     }
 
@@ -160,6 +163,7 @@ final class RolePresets
             'report_salary_audit',
             'report_documents',
             ...self::taskManagement(),
+            ...self::actions('library', ['show', 'download', 'upload', 'update', 'folder_manage', 'delete', 'trash', 'restore', 'activity']),
         ]);
     }
 
@@ -177,6 +181,7 @@ final class RolePresets
             ...self::actions('advance', ['show', 'create']),
             'report_employee_statement',
             'report_documents',
+            ...self::actions('library', ['show', 'download']),
         ]);
     }
 
@@ -206,6 +211,7 @@ final class RolePresets
             ...self::actions('sale', ['show', 'update']),
             'report_financial_pl',
             'report_salary_audit',
+            ...self::actions('library', ['show', 'download', 'upload']),
         ]);
     }
 
@@ -228,6 +234,7 @@ final class RolePresets
             ...self::actions('sale', ['show', 'create', 'update']),
             ...self::actions('link', ['show', 'create', 'update']),
             'link_stats',
+            ...self::actions('library', ['show', 'download']),
         ]);
     }
 
@@ -246,6 +253,8 @@ final class RolePresets
             'link_stats',
             // task_show و project_show جايين من *_show فوق
             'task_report',
+            // library_show جاية من *_show فوق — والسجل اطلاع بس
+            'library_activity',
         ]);
     }
 

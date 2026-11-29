@@ -418,6 +418,26 @@ class RoleService
                     'task_report',
                 ],
             ],
+            // مكتبة ملفات الشركة — أي حد عنده العرض بيشوف كل الملفات (مفيش عزل بالفرع)
+            'library' => [
+                'label' => 'library.title',
+                'items' => [
+                    'library_show',
+                    // التحميل منفصل عن العرض: يشوف ويعاين من غير ما ينزّل
+                    'library_download',
+                    'library_upload',
+                    // تعديل البيانات والنقل ورفع نسخة جديدة والرجوع لنسخة قديمة
+                    'library_update',
+                    'library_folder_manage',
+                    'library_delete',
+                    'library_trash',
+                    'library_restore',
+                    'library_force_delete',
+                    'library_activity',
+                    // ربط Google Drive — للصلاحية الكاملة بس
+                    'library_settings',
+                ],
+            ],
         ];
     }
 
