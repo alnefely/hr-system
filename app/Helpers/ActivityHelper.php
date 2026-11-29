@@ -92,6 +92,7 @@ if (!function_exists('activity_events')) {
             'deleted'       => __('activity.events.deleted'),
             'restored'      => __('activity.events.restored'),
             'force_deleted' => __('activity.events.force_deleted'),
+            'downloaded'    => __('activity.events.downloaded'),
         ];
     }
 }

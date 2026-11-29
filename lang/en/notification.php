@@ -30,6 +30,7 @@ return [
         'invoice_overdue'         => 'Overdue Invoice',
         'task_review_requested'   => 'Task awaiting review',
         'task_activity'           => 'Task activity',
+        'library_drive_error'     => 'Google Drive connection stopped',
     ],
 
     'messages' => [

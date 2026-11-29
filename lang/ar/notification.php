@@ -30,6 +30,7 @@ return [
         'invoice_overdue'         => 'فاتورة متأخرة السداد',
         'task_review_requested'   => 'مهمة محتاجة مراجعة',
         'task_activity'           => 'نشاط على مهمة',
+        'library_drive_error'     => 'الربط بجوجل درايف وقف',
     ],
 
     'messages' => [

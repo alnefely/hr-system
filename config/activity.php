@@ -12,6 +12,8 @@ use App\Models\EmployeeReward;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\JobTitle;
+use App\Models\LibraryFile;
+use App\Models\LibraryFolder;
 use App\Models\Payroll;
 use App\Models\PayrollItem;
 use App\Models\Sale;
@@ -93,6 +95,8 @@ return [
         CustomerSource::class     => 'customer_source.title',
         SalesChannel::class       => 'sales_channel.title',
         Sale::class               => 'sale.title',
+        LibraryFolder::class      => 'library.folders',
+        LibraryFile::class        => 'library.title',
     ],
 
     /*
@@ -122,6 +126,8 @@ return [
         CustomerSource::class     => 'customer_source',
         SalesChannel::class       => 'sales_channel',
         Sale::class               => 'sale',
+        LibraryFolder::class      => 'library',
+        LibraryFile::class        => 'library',
     ],
 
 ];

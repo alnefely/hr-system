@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
         // لازم singleton: withoutLogging() بتغيّر حالة داخلية، ولو كل
         // استدعاء رجّع نسخة جديدة كان الإيقاف مش هيوصل للـ trait.
         $this->app->singleton(ActivityLogger::class);
+
+        // مكتبة الملفات: التخزين بيتحدد مرة واحدة لكل request
+        $this->app->singleton(\App\Services\Library\Storage\LibraryStorageManager::class);
     }
 
     /**

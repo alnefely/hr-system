@@ -19,6 +19,7 @@ return [
         'deleted'       => 'Deleted',
         'restored'      => 'Restored',
         'force_deleted' => 'Permanently Deleted',
+        'downloaded'    => 'Downloaded',
     ],
 
     'fields' => [

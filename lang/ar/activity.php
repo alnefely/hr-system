@@ -19,6 +19,7 @@ return [
         'deleted'       => 'حذف',
         'restored'      => 'استرجاع',
         'force_deleted' => 'حذف نهائي',
+        'downloaded'    => 'تحميل',
     ],
 
     'fields' => [

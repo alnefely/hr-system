@@ -14,6 +14,8 @@ enum ActivityEvent: string
     case Deleted      = 'deleted';
     case Restored     = 'restored';
     case ForceDeleted = 'force_deleted';
+    // تحميل ملف من مكتبة الملفات
+    case Downloaded   = 'downloaded';
 
     public function label(): string
     {
@@ -28,6 +30,7 @@ enum ActivityEvent: string
             self::Deleted      => 'bg-label-warning',
             self::ForceDeleted => 'bg-label-danger',
             self::Restored     => 'bg-label-primary',
+            self::Downloaded   => 'bg-label-secondary',
         };
     }
 

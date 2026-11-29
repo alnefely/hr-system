@@ -25,6 +25,7 @@ enum NotificationType: string
     case InvoiceOverdue        = 'invoice_overdue';
     case TaskReviewRequested   = 'task_review_requested';
     case TaskActivity          = 'task_activity';
+    case LibraryDriveError     = 'library_drive_error';
 
     public function label(): string
     {
@@ -53,13 +54,15 @@ enum NotificationType: string
             self::InvoiceOverdue                         => 'fa-solid fa-file-invoice-dollar',
             self::TaskReviewRequested                    => 'fa-solid fa-clipboard-check',
             self::TaskActivity                           => 'fa-solid fa-list-check',
+            self::LibraryDriveError                      => 'fa-brands fa-google-drive',
         };
     }
 
     public function level(): string
     {
         return match ($this) {
-            self::PettyCashLow, self::InvoiceOverdue => 'danger',
+            self::PettyCashLow, self::InvoiceOverdue,
+            self::LibraryDriveError                  => 'danger',
             self::SubscriptionDueSoon,
             self::TaskReviewRequested                => 'warning',
             self::LeaveDecided, self::AdvanceDecided => 'success',
@@ -79,6 +82,7 @@ enum NotificationType: string
             self::PettyCashLow                           => 'expense_show',
             self::InvoiceOverdue                         => 'sale_show',
             self::TaskReviewRequested, self::TaskActivity => 'task_show',
+            self::LibraryDriveError                      => 'library_settings',
         };
     }
 }
