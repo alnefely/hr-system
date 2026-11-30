@@ -1300,6 +1300,36 @@
                     <li><strong>تسجيل دفعة:</strong> من شاشة الاشتراك، مع إمكانية تحديد تاريخ التجديد التالي في نفس الخطوة.</li>
                     <li><strong>الحذف بتأكيد:</strong> حذف مورد أو اشتراك يطلب تأكيداً أولاً، والمورد المرتبط باشتراكات لا يُحذف.</li>
                 </ul>
+
+                <h6 class="fw-bold mt-4 mb-2" id="sec-recurring-expenses"><i class="fa-solid fa-house-circle-check me-1 text-primary"></i> أين يُسجَّل المصروف الثابت المتكرر (الإيجار مثلاً)؟</h6>
+                <p class="small text-muted mb-2">
+                    أي مبلغ ثابت يتكرر بموعد محدد — <strong>إيجار مقر، إنترنت، سيرفر، عقد صيانة، تأمين</strong> — مكانه
+                    <strong>الاشتراكات</strong>، وليس <a href="#sec-expenses-petty-cash">المصروفات</a>:
+                </p>
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle small mb-0">
+                        <thead><tr><th style="width:30%"></th><th>الاشتراكات (هنا)</th><th>المصروفات (العهدة)</th></tr></thead>
+                        <tbody>
+                            <tr><td class="fw-bold">مناسبة لـ</td><td>المبالغ الثابتة المتكررة: إيجار، اشتراكات، عقود</td><td>المصاريف النثرية اليومية من فلوس العهدة</td></tr>
+                            <tr><td class="fw-bold">التذكير بالموعد</td><td>تنبيه قبل موعد الدفع، ويظهر في لوحة التحكم ضمن التجديدات القريبة</td><td>لا يوجد</td></tr>
+                            <tr><td class="fw-bold">الموعد التالي</td><td>يتقدّم تلقائياً شهراً (حسب دورة الدفع) مع كل دفعة تُسجَّل</td><td>—</td></tr>
+                            <tr><td class="fw-bold">رصيد العهدة</td><td>لا يتأثر</td><td>يُخصم منه</td></tr>
+                            <tr><td class="fw-bold">في <a href="#sec-reports">تقرير الأرباح والخسائر</a></td><td>عمود "اشتراكات الموردين"</td><td>عمود "العهدة والمصروفات"</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small fw-bold mb-1">خطوات تسجيل الإيجار:</p>
+                <ol class="small text-muted mb-2 ps-3">
+                    <li>أضف المؤجّر كـ<strong>مورد</strong> (اسمه أو اسم الشركة المؤجّرة).</li>
+                    <li>أضف <strong>اشتراكاً</strong>: العنوان (مثلاً "إيجار مقر فرع القاهرة")، النوع <strong>اشتراك دوري</strong>، دورة الدفع <strong>شهري</strong>،
+                        المبلغ والعملة، <strong>الفرع</strong> (ليُحسب على الفرع الصحيح في التقارير)، تاريخ الدفع القادم، وأرفق صورة العقد.</li>
+                    <li>كل شهر عند الدفع: افتح الاشتراك ← <strong>تسجيل دفعة</strong> (مع الإيصال أو رقم التحويل)، فيتحدد الموعد التالي تلقائياً.</li>
+                </ol>
+                <div class="alert alert-warning small mb-0">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    <strong>الاستثناء:</strong> لو الإيجار يُدفع فعلاً نقداً من فلوس العهدة نفسها، يُسجَّل كمصروف.
+                    ويُفضَّل عمل تصنيف مصروفات باسم "إيجارات وصيانة مقرات" لأي مصروف صغير متعلق بالمقر (إصلاح، صيانة).
+                </div>
             </div>
         </div>
 
@@ -1328,6 +1358,12 @@
                             </p>
                         </div>
                     </div>
+                </div>
+
+                <div class="alert alert-info small mt-3 mb-0">
+                    <i class="fa-solid fa-lightbulb me-1"></i>
+                    المصروفات للمصاريف النثرية من فلوس العهدة. <strong>الإيجار وأي مبلغ ثابت متكرر</strong> مكانه
+                    <a href="#sec-recurring-expenses">الاشتراكات</a> — حتى لا يأكل رصيد العهدة، ولتصلك تنبيهات بموعده.
                 </div>
 
                 <h6 class="fw-bold mt-4 mb-2"><i class="fa-solid fa-share me-1 text-primary"></i> ترحيل المتبقي للشهر التالي</h6>
@@ -1764,6 +1800,39 @@
                     النظام بيطلب صلاحية <code dir="ltr">drive.file</code> بس: بيشوف الملفات اللي هو رفعها، ومايقدرش يوصل لأي ملفات تانية على حساب جوجل.
                     الشجرة اللي بتشوفها في المكتبة متخزنة في قاعدة البيانات، وعلى درايف الملفات متقسمة فولدر لكل شهر جوّه فولدر
                     <code dir="ltr">{{ config('library.google.root_folder') }}</code>.
+                </div>
+
+                <h6 class="fw-bold mt-4 mb-2" id="sec-library-drive-rules"><i class="fa-brands fa-google-drive me-1 text-success"></i> التعامل مع Google Drive: من اللوحة فقط</h6>
+                <div class="alert alert-danger small mb-3">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    <strong>لا تعدّل ولا تحذف ولا تنقل أي شيء داخل فولدر <code dir="ltr">{{ config('library.google.root_folder') }}</code> من Google Drive مباشرة.</strong>
+                    كل رفع وتعديل ونقل وحذف يتم من المكتبة في اللوحة. الملف المحذوف يدوياً من درايف يبقى ظاهراً في النظام لكن تحميله
+                    يفشل برسالة "الملف مش موجود في التخزين"، ولا يمكن استرجاعه إلا من سلة درايف نفسها خلال 30 يوماً.
+                </div>
+
+                <p class="small fw-bold mb-1">لماذا لا توجد مزامنة من درايف إلى النظام؟</p>
+                <p class="small text-muted mb-2">
+                    أي ملف يُضاف إلى درايف يدوياً <strong>لا يظهر في المكتبة</strong> — حتى لو وُضع داخل فولدر النظام — ولا يوجد زر مزامنة. هذا قرار مقصود:
+                </p>
+                <ul class="small text-muted ps-3 mb-3">
+                    <li><strong>صلاحية جوجل:</strong> النظام يملك صلاحية <code dir="ltr">drive.file</code> فقط، أي يرى الملفات التي رفعها هو. رؤية باقي الملفات تحتاج
+                        صلاحية قراءة الحساب كله، وهي صلاحية "مقيّدة" عند جوجل؛ ولأن الحساب Gmail عادي (وليس Google Workspace) فهي تتطلب
+                        مراجعة أمنية مدفوعة تتجدد سنوياً، وبدونها يعمل التطبيق بتحذير "غير موثّق" وقد يتوقف في أي وقت.</li>
+                    <li><strong>الأمان:</strong> تلك الصلاحية كانت ستسمح للنظام بقراءة كل ما على الحساب، بما فيه النسخ الاحتياطية للسيرفر.</li>
+                    <li><strong>الرقابة:</strong> الملف المضاف من درايف لا يمر على صلاحيات النظام، ولا يُعرف من رفعه، ولا يظهر في سجل الحركات.</li>
+                </ul>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle small mb-0">
+                        <thead><tr><th style="width:38%">إذا احتجت…</th><th>الطريقة</th></tr></thead>
+                        <tbody>
+                            <tr><td class="fw-bold">إضافة ملف</td><td>المكتبة ← رفع (سحب وإفلات، حتى {{ (int) config('library.max_files') }} ملفاً في المرة)</td></tr>
+                            <tr><td class="fw-bold">ملف موجود على درايف أو جهازك</td><td>نزّله ثم ارفعه من المكتبة — أو أضفه كـ<strong>رابط خارجي</strong> لو هو Google Doc / Sheet تريد أن يبقى قابلاً للتعديل</td></tr>
+                            <tr><td class="fw-bold">تعديل ملف</td><td>لوحة تفاصيل الملف ← رفع نسخة جديدة (النسخة القديمة تبقى محفوظة)</td></tr>
+                            <tr><td class="fw-bold">ترتيب الملفات</td><td>الفولدرات في المكتبة (على درايف تبقى مقسّمة بالشهر — هذا طبيعي)</td></tr>
+                            <tr><td class="fw-bold">ملفات قديمة كثيرة على درايف</td><td>غير متاح حالياً — يمكن بناء أمر استيراد لمرة واحدة عبر مشروع Google Cloud مؤقت عند الحاجة (يُطلب من مسؤول النظام)</td></tr>
+                        </tbody>
+                    </table>
                 </div>
 
             </div>
