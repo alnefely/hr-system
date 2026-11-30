@@ -285,6 +285,20 @@
                 @endif
             </div>
         </div>
+
+        {{-- قواعد درايف: الرفع والتعديل من هنا بس، ومفيش مزامنة من درايف --}}
+        @if (config('library.driver') === 'google')
+            <div class="alert alert-warning d-flex gap-2 small mt-4 mb-0" role="alert">
+                <i class="fa-brands fa-google-drive mt-1"></i>
+                <div>
+                    <strong>{{ __('library.drive.manual_title') }}</strong>
+                    <div class="mt-1">{{ __('library.drive.manual_warning', ['folder' => config('library.google.root_folder')]) }}</div>
+                    @if (admin_can('dashboard_show'))
+                        <a href="{{ route('admin.system-guide') }}#sec-library-drive-rules" class="alert-link d-inline-block mt-1">{{ __('library.drive.manual_more') }}</a>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 

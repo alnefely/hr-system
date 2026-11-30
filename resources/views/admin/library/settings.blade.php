@@ -78,7 +78,15 @@ GOOGLE_DRIVE_REDIRECT_URI={{ $redirectUri }}</pre>
                     @endif
                 </div>
 
-                <p class="small text-body-secondary mt-3 mb-0">{{ __('library.drive.privacy_note') }}</p>
+                <p class="small text-body-secondary mt-3 mb-3">{{ __('library.drive.privacy_note') }}</p>
+
+                <div class="alert alert-warning small mb-0">
+                    <strong><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ __('library.drive.manual_title') }}</strong>
+                    <div class="mt-1">{{ __('library.drive.manual_warning', ['folder' => config('library.google.root_folder')]) }}</div>
+                    @if (admin_can('dashboard_show'))
+                        <a href="{{ route('admin.system-guide') }}#sec-library-drive-rules" class="alert-link d-inline-block mt-1">{{ __('library.drive.manual_more') }}</a>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
