@@ -42,19 +42,13 @@
 
     <div class="card-body pt-4">
         {{-- Printable Header (Shows ONLY when printing) --}}
-        <div class="d-none d-print-block mb-4 border-bottom pb-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h3 class="fw-bold text-primary mb-1">{{ setting('site_name') }}</h3>
-                    <h5 class="fw-bold text-heading mb-0">{{ __('report.financial_pl') }}</h5>
-                </div>
-                <div class="text-end small text-muted">
-                    <div><strong>الفترة:</strong> من <span dir="ltr">{{ $dateFrom }}</span> إلى <span dir="ltr">{{ $dateTo }}</span></div>
-                    <div><strong>الفرع:</strong> {{ $branchId ? ($branches->firstWhere('id', $branchId)?->name ?? 'محدد') : 'جميع الفروع' }}</div>
-                    <div><strong>تاريخ الاستخراج:</strong> <span dir="ltr">{{ now()->format('Y-m-d H:i') }}</span></div>
-                </div>
-            </div>
-        </div>
+        @include('layouts.partials.print-header', [
+            'title' => __('report.financial_pl'),
+            'meta'  => [
+                'الفترة' => "من {$dateFrom} إلى {$dateTo}",
+                'الفرع'  => $branchId ? ($branches->firstWhere('id', $branchId)?->name ?? 'محدد') : 'جميع الفروع',
+            ],
+        ])
 
         {{-- Multi-Currency Net Profit / Loss Highlight Cards --}}
         <div class="row g-4 mb-4">

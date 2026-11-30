@@ -185,7 +185,7 @@
                                         <th>{{ __('sale.payments.created_by') }}</th>
                                         <th>{{ __('sale.payments.notes') }}</th>
                                         @if(admin_can('sale_update'))
-                                            <th style="width: 80px;" class="text-center">{{ __('global.actions') }}</th>
+                                            <th style="width: 80px;" class="text-center d-print-none">{{ __('global.actions') }}</th>
                                         @endif
                                     </tr>
                                 </thead>
@@ -204,7 +204,7 @@
                                             <td>{{ $payment->creator?->name ?? '-' }}</td>
                                             <td><span class="small text-muted">{{ $payment->notes ?: '-' }}</span></td>
                                             @if(admin_can('sale_update'))
-                                                <td class="text-center">
+                                                <td class="text-center d-print-none">
                                                     <form action="{{ route('admin.sales.payments.destroy', [$sale->id, $payment->id]) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('DELETE')

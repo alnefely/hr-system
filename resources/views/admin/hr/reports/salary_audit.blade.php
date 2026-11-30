@@ -2,7 +2,7 @@
 @section('title', __('report.salary_audit'))
 
 @section('content')
-<div class="card mb-4 border-0 shadow-sm">
+<div class="card mb-4 border-0 shadow-sm d-print-none">
     <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h5 class="card-title mb-0">
             <i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i> {{ __('report.salary_audit') }}
@@ -59,6 +59,14 @@
 </div>
 
 @if($selectedEmployee && $auditData)
+    @include('layouts.partials.print-header', [
+        'title' => __('report.salary_audit'),
+        'meta'  => [
+            'الموظف' => $selectedEmployee->name . ' (' . $selectedEmployee->employee_code . ')',
+            'الفترة' => "من {$auditData['startDate']} إلى {$auditData['endDate']}",
+        ],
+    ])
+
     {{-- Employee Summary Details Card --}}
     <div class="card mb-4 border-0 shadow-sm">
         <div class="card-body">

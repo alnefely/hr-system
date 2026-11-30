@@ -497,3 +497,191 @@ label [data-bs-toggle="tooltip"] {
   border-radius: 1rem;
   background-color: var(--bs-primary);
 }
+
+/* ============================================================
+   الطباعة (كل صفحات لوحة الإدارة)
+   ============================================================
+   window.print() كان بيطبع الصفحة زي ما هي: القائمة الجانبية والشريط
+   العلوي والفوتر، ومسافة القائمة بتزق المحتوى، والأعمدة بتنزل تحت بعض
+   (عرض A4 أقل من breakpoint الـ md)، والجداول العريضة بتتقص.
+   الوضع الليلي بيتقلب نهاري وقت الطباعة من layouts/admin/app.blade.php. */
+@page {
+  margin: 12mm 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* الثيم كله بالـ rem: تصغير الأساس بيصغّر الخطوط والمسافات بنسبة واحدة
+     عشان الكروت والجداول تاخد عرض الورقة من غير ما تتكسر */
+  html {
+    font-size: 12px !important;
+  }
+
+  /* خلفية الشريط العلوي الثابت (blur) — بتتكرر فوق كل صفحة مطبوعة */
+  .layout-page::before {
+    display: none !important;
+  }
+
+  /* هيكل اللوحة */
+  #layout-menu,
+  #layout-navbar,
+  .layout-navbar,
+  .layout-menu,
+  .content-footer,
+  .menu-mobile-toggler,
+  .layout-overlay,
+  .drag-target,
+  .content-backdrop,
+  .tooltip,
+  .popover,
+  .toast,
+  .modal,
+  .modal-backdrop,
+  .swal2-container,
+  .select2-container--open,
+  .dropdown-menu,
+  .btn {
+    display: none !important;
+  }
+
+  /* مكان الشريط العلوي الثابت: demo.css بيحط padding-top: 72px !important
+     بسلكتور تقيل، وhelpers.js بيحقن واحد تاني — السلكتور ده أتقل من الاتنين */
+  html.layout-navbar-fixed body .layout-wrapper:not(.layout-horizontal):not(.layout-without-menu) .layout-page,
+  html body .layout-page,
+  html body .layout-wrapper,
+  html body .layout-container,
+  html body .content-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .container-fluid.container-p-y,
+  .content-wrapper > .container-fluid {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* الكروت من غير ظل، وحد خفيف بدل الظل */
+  .card {
+    box-shadow: none !important;
+  }
+
+  .card.shadow-sm:not(.border),
+  .card.border-0 {
+    border: 1px solid #e4e4e7 !important;
+  }
+
+  /* الجداول: كاملة من غير scroll، والصف مايتقسمش بين صفحتين */
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .table-responsive.text-nowrap,
+  .table-responsive.text-nowrap td,
+  .table-responsive.text-nowrap th {
+    white-space: normal !important;
+  }
+
+  .table > :not(caption) > * > * {
+    padding: .45rem .5rem !important;
+  }
+
+  .table thead th {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* التواريخ والأرقام ماتتكسرش على سطرين */
+  .table [dir='ltr'] {
+    white-space: nowrap;
+  }
+
+  /* رأس الجدول يتكرر في كل صفحة، والإجمالي (tfoot) مرة واحدة في الآخر */
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tfoot {
+    display: table-row-group;
+  }
+
+  /* عنوان الكارت والبادج جنبه: يلفّوا لو العرض ضاق بدل ما البادج يتقص */
+  .card .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: .25rem;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+
+  /* رأس الجدول الغامق: خط أبيض على أسود بيصرف حبر — رمادي فاتح بدل منه */
+  .table-dark,
+  .table-dark > tr > th,
+  .table > .table-dark > tr > th {
+    --bs-table-bg: #f1f1f4 !important;
+    --bs-table-color: #2f2b3d !important;
+    background-color: #f1f1f4 !important;
+    color: #2f2b3d !important;
+  }
+
+  /* كروت الأرقام الصغيرة ماتتقسمش */
+  .row > [class*='col-sm-'] > .card,
+  .row > [class*='col-md-'] > .card,
+  .row > [class*='col-lg-'] > .card,
+  .row > [class*='col-xl-'] > .card {
+    break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+
+  /* أعمدة md/lg/xl بنفس عرضها على الشاشة (ورقة A4 أضيق من 768px) */
+  .col-md-1 { flex: 0 0 auto; width: 8.33333%; }
+  .col-md-2 { flex: 0 0 auto; width: 16.6667%; }
+  .col-md-3 { flex: 0 0 auto; width: 25%; }
+  .col-md-4 { flex: 0 0 auto; width: 33.3333%; }
+  .col-md-5 { flex: 0 0 auto; width: 41.6667%; }
+  .col-md-6 { flex: 0 0 auto; width: 50%; }
+  .col-md-7 { flex: 0 0 auto; width: 58.3333%; }
+  .col-md-8 { flex: 0 0 auto; width: 66.6667%; }
+  .col-md-9 { flex: 0 0 auto; width: 75%; }
+  .col-md-10 { flex: 0 0 auto; width: 83.3333%; }
+  .col-md-11 { flex: 0 0 auto; width: 91.6667%; }
+  .col-md-12 { flex: 0 0 auto; width: 100%; }
+  .col-lg-1 { flex: 0 0 auto; width: 8.33333%; }
+  .col-lg-2 { flex: 0 0 auto; width: 16.6667%; }
+  .col-lg-3 { flex: 0 0 auto; width: 25%; }
+  .col-lg-4 { flex: 0 0 auto; width: 33.3333%; }
+  .col-lg-5 { flex: 0 0 auto; width: 41.6667%; }
+  .col-lg-6 { flex: 0 0 auto; width: 50%; }
+  .col-lg-7 { flex: 0 0 auto; width: 58.3333%; }
+  .col-lg-8 { flex: 0 0 auto; width: 66.6667%; }
+  .col-lg-9 { flex: 0 0 auto; width: 75%; }
+  .col-lg-10 { flex: 0 0 auto; width: 83.3333%; }
+  .col-lg-11 { flex: 0 0 auto; width: 91.6667%; }
+  .col-lg-12 { flex: 0 0 auto; width: 100%; }
+  .col-xl-1 { flex: 0 0 auto; width: 8.33333%; }
+  .col-xl-2 { flex: 0 0 auto; width: 16.6667%; }
+  .col-xl-3 { flex: 0 0 auto; width: 25%; }
+  .col-xl-4 { flex: 0 0 auto; width: 33.3333%; }
+  .col-xl-5 { flex: 0 0 auto; width: 41.6667%; }
+  .col-xl-6 { flex: 0 0 auto; width: 50%; }
+  .col-xl-7 { flex: 0 0 auto; width: 58.3333%; }
+  .col-xl-8 { flex: 0 0 auto; width: 66.6667%; }
+  .col-xl-9 { flex: 0 0 auto; width: 75%; }
+  .col-xl-10 { flex: 0 0 auto; width: 83.3333%; }
+  .col-xl-11 { flex: 0 0 auto; width: 91.6667%; }
+  .col-xl-12 { flex: 0 0 auto; width: 100%; }
+  .text-md-end { text-align: end !important; }
+  .mt-md-0 { margin-top: 0 !important; }
+}

@@ -35,6 +35,8 @@
                 page-break-after: always;
                 break-after: page;
             }
+            /* آخر قسيمة من غير فاصل صفحة — وإلا بتطلع ورقة فاضية في الآخر */
+            .payslip-card:last-of-type { page-break-after: auto; break-after: auto; }
             .no-print { display: none !important; }
         }
     </style>

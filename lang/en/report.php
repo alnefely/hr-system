@@ -2,6 +2,7 @@
 
 return [
     'title'                     => 'Reports',
+    'printed_at'                => 'Printed at',
     'financial_pl'              => 'Financial Profit & Loss Report (P&L)',
     'payroll_report'            => 'Payroll & Wages Cost Report',
     'expense_report'            => 'Petty Cash & Administrative Expenses Report',

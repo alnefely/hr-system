@@ -190,6 +190,21 @@
           });
       });
     </script>
+    <script>
+      // الطباعة دايماً بالوضع النهاري: في الوضع الليلي الخط فاتح والخلفيات
+      // مابتتطبعش، فالورقة كانت بتطلع نص أبيض على أبيض.
+      (function () {
+        var root = document.documentElement, saved = null;
+        window.addEventListener('beforeprint', function () {
+          saved = root.getAttribute('data-bs-theme');
+          root.setAttribute('data-bs-theme', 'light');
+        });
+        window.addEventListener('afterprint', function () {
+          if (saved !== null) root.setAttribute('data-bs-theme', saved);
+          saved = null;
+        });
+      })();
+    </script>
     @include('layouts.alert')
 
     {{-- الإشعارات: تحميل القائمة + التحديث اللحظي عبر Pusher --}}

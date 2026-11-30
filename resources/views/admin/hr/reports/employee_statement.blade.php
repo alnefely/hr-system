@@ -44,6 +44,16 @@
     </div>
 
     @if($selectedEmployee && $stats)
+        <div class="col-12 d-none d-print-block">
+            @include('layouts.partials.print-header', [
+                'title' => __('report.employee_statement'),
+                'meta'  => [
+                    'الموظف' => $selectedEmployee->name . ' (' . $selectedEmployee->employee_code . ')',
+                    'الفترة' => "من {$fromDate} إلى {$toDate}",
+                ],
+            ])
+        </div>
+
         {{-- Employee Info Summary Banner (No bg-light) --}}
         <div class="col-12">
             <div class="card bg-label-primary border-0 shadow-sm">
@@ -146,7 +156,7 @@
                         <tbody>
                             @forelse($timeline as $item)
                                 <tr>
-                                    <td><strong class="text-heading">{{ $item['date'] }}</strong></td>
+                                    <td><strong class="text-heading" dir="ltr">{{ $item['date'] }}</strong></td>
                                     <td>{{ $item['title'] }}</td>
                                     <td><span class="badge bg-label-secondary">{{ $item['detail'] }}</span></td>
                                     <td>{{ $item['reason'] }}</td>
