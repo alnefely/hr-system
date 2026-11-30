@@ -77,49 +77,23 @@
             @endif
 
             <div class="card-header border-bottom">
-                {{-- المسار --}}
-                <nav aria-label="breadcrumb" class="mb-3">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.library.index') }}"><i class="fa-solid fa-house"></i> {{ __('library.root') }}</a></li>
-                        @foreach ($breadcrumb as $crumb)
-                            @if ($loop->last && ! $searching)
-                                <li class="breadcrumb-item active" aria-current="page">{{ $crumb->name }}</li>
-                            @else
-                                <li class="breadcrumb-item"><a href="{{ route('admin.library.index', ['folder' => $crumb->id]) }}">{{ $crumb->name }}</a></li>
-                            @endif
-                        @endforeach
-                        @if ($searching)
-                            <li class="breadcrumb-item active">{{ __('library.search_results') }}</li>
-                        @endif
-                    </ol>
-                </nav>
-
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    {{-- البحث بيدوّر في المكتبة كلها --}}
-                    <form action="{{ route('admin.library.index') }}" method="GET" class="d-flex flex-wrap gap-2 flex-grow-1" data-no-confirm>
-                        <div class="input-group" style="max-width: 22rem;">
-                            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-                            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="{{ __('library.search_placeholder') }}" aria-label="{{ __('library.search_placeholder') }}">
-                        </div>
-                        <select name="kind" class="form-select w-auto" onchange="this.form.submit()" aria-label="{{ __('library.fields.kind') }}">
-                            <option value="">{{ __('library.kinds.all') }}</option>
-                            @foreach (['pdf', 'word', 'excel', 'slides', 'image', 'zip', 'link'] as $kind)
-                                <option value="{{ $kind }}" @selected(($filters['kind'] ?? '') === $kind)>{{ __('library.kinds.' . $kind) }}</option>
+                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+                    {{-- المسار --}}
+                    <nav aria-label="breadcrumb" class="mb-0">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.library.index') }}"><i class="fa-solid fa-house"></i> {{ __('library.root') }}</a></li>
+                            @foreach ($breadcrumb as $crumb)
+                                @if ($loop->last && ! $searching)
+                                    <li class="breadcrumb-item active" aria-current="page">{{ $crumb->name }}</li>
+                                @else
+                                    <li class="breadcrumb-item"><a href="{{ route('admin.library.index', ['folder' => $crumb->id]) }}">{{ $crumb->name }}</a></li>
+                                @endif
                             @endforeach
-                        </select>
-                        @if ($tags->isNotEmpty())
-                            <select name="tag" class="form-select w-auto" onchange="this.form.submit()" aria-label="{{ __('library.fields.tags') }}">
-                                <option value="">{{ __('library.all_tags') }}</option>
-                                @foreach ($tags as $tag)
-                                    <option value="{{ $tag->id }}" @selected((string) ($filters['tag'] ?? '') === (string) $tag->id)>{{ $tag->name }}</option>
-                                @endforeach
-                            </select>
-                        @endif
-                        @if ($searching)
-                            <a href="{{ route('admin.library.index', ['folder' => $currentId]) }}" class="btn btn-label-secondary">{{ __('global.reset') }}</a>
-                        @endif
-                        <x-inputs.tip :text="__('library.help.search')" />
-                    </form>
+                            @if ($searching)
+                                <li class="breadcrumb-item active">{{ __('library.search_results') }}</li>
+                            @endif
+                        </ol>
+                    </nav>
 
                     <div class="d-flex flex-wrap gap-2">
                         @if ($can['folders'] && ! $searching)
@@ -138,6 +112,40 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- البحث (بيدوّر في المكتبة كلها) والفلاتر في سطر لوحدهم. Select2 بياخد عرض الأب كله،
+                     فكل قائمة جوّه div بعرض ثابت والبحث ياخد الباقي --}}
+                <form action="{{ route('admin.library.index') }}" method="GET" class="lib-filters d-flex flex-wrap gap-2 align-items-center" data-no-confirm>
+                    <div class="input-group lib-search">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="{{ __('library.search_placeholder') }}" aria-label="{{ __('library.search_placeholder') }}">
+                        <span class="input-group-text"><x-inputs.tip :text="__('library.help.search')" /></span>
+                    </div>
+                    <div class="lib-filter">
+                        <select name="kind" class="form-select" onchange="this.form.submit()" aria-label="{{ __('library.fields.kind') }}">
+                            <option value="">{{ __('library.kinds.all') }}</option>
+                            @foreach (['pdf', 'word', 'excel', 'slides', 'image', 'zip', 'link'] as $kind)
+                                <option value="{{ $kind }}" @selected(($filters['kind'] ?? '') === $kind)>{{ __('library.kinds.' . $kind) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @if ($tags->isNotEmpty())
+                        <div class="lib-filter">
+                            <select name="tag" class="form-select" onchange="this.form.submit()" aria-label="{{ __('library.fields.tags') }}">
+                                <option value="">{{ __('library.all_tags') }}</option>
+                                @foreach ($tags as $tag)
+                                    <option value="{{ $tag->id }}" @selected((string) ($filters['tag'] ?? '') === (string) $tag->id)>{{ $tag->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    @if ($searching)
+                        <a href="{{ route('admin.library.index', ['folder' => $currentId]) }}" class="btn btn-label-secondary"
+                           data-bs-toggle="tooltip" title="{{ __('global.reset') }}" aria-label="{{ __('global.reset') }}">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    @endif
+                </form>
 
                 <div class="lib-uploads mt-3 d-none" id="libUploads"></div>
             </div>

@@ -5,6 +5,17 @@
 @once
 @push('css')
 <style>
+    /* شريط البحث والفلاتر: البحث بيتمدد، والقوائم بعرض ثابت */
+    .lib-filters .lib-search { flex: 1 1 16rem; }
+    /* الثيم بيرسم .input-group::before (طبقة شفافة فوق المجموعة كلها لإطار
+       الـ focus) فكانت بتغطي أيقونة الشرح ومابتوصلهاش الماوس */
+    .lib-filters .lib-search .input-group-text:last-child { padding-inline: .75rem; position: relative; z-index: 5; }
+    .lib-filters .lib-search .input-group-text:last-child i { margin: 0 !important; }
+    .lib-filters .lib-filter { flex: 0 0 11rem; }
+    @media (max-width: 575.98px) {
+        .lib-filters .lib-search { flex-basis: 100%; }
+        .lib-filters .lib-filter { flex: 1 1 9rem; }
+    }
     .lib-tree { list-style: none; padding: 0; margin: 0; }
     .lib-tree .lib-tree { padding-inline-start: 1rem; }
     .lib-tree a { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: .375rem; color: var(--bs-body-color); text-decoration: none; overflow: hidden; }
