@@ -89,18 +89,76 @@
 
     <div class="col-md-8">
         <div class="card h-100 shadow-sm">
-            <div class="card-header border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="card-header border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2 d-print-none">
                 <h5 class="card-title mb-0">
-                    <i class="fa-solid fa-receipt text-success me-2"></i> سجل التحويلات والدفعات المادية
+                    <i class="fa-solid fa-receipt text-success me-2"></i> {{ __('vendor_subscription.payments_log.title') }}
                 </h5>
-                @if(admin_can('vendor_subscription_update'))
-                    <button type="button" class="btn btn-success waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#recordPaymentModal">
-                        <i class="fa-solid fa-plus me-1"></i> {{ __('vendor_subscription.actions.record_payment') }}
-                    </button>
-                @endif
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ request()->fullUrlWithQuery(['print' => 1, 'page' => null, 'export' => null]) }}" target="_blank" class="btn btn-label-secondary waves-effect">
+                        <i class="fa-solid fa-print me-1"></i> {{ __('vendor_subscription.payments_log.print') }}
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['export' => 'excel', 'page' => null, 'print' => null]) }}" class="btn btn-label-success waves-effect">
+                        <i class="fa-solid fa-file-excel me-1"></i> {{ __('vendor_subscription.payments_log.export_excel') }}
+                    </a>
+                    @if(admin_can('vendor_subscription_update'))
+                        <button type="button" class="btn btn-success waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#recordPaymentModal">
+                            <i class="fa-solid fa-plus me-1"></i> {{ __('vendor_subscription.actions.record_payment') }}
+                        </button>
+                    @endif
+                </div>
+            </div>
+
+            {{-- فلتر الفترة على تاريخ الدفع — بيتطبق على الجدول والطباعة والتصدير --}}
+            <div class="card-body border-bottom py-3 d-print-none">
+                <form method="GET" action="{{ route('admin.vendor-subscriptions.show', $vendorSubscription->id) }}" class="row g-2 align-items-end">
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">{{ __('vendor_subscription.payments_log.date_from') }}</label>
+                        <input type="date" name="date_from" class="form-control" value="{{ $dateFrom }}">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">{{ __('vendor_subscription.payments_log.date_to') }}</label>
+                        <input type="date" name="date_to" class="form-control" value="{{ $dateTo }}">
+                    </div>
+                    <div class="col-sm-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fa-solid fa-filter me-1"></i> {{ __('vendor_subscription.payments_log.filter') }}
+                        </button>
+                        @if($dateFrom || $dateTo)
+                            <a href="{{ route('admin.vendor-subscriptions.show', $vendorSubscription->id) }}" class="btn btn-label-secondary" title="{{ __('vendor_subscription.payments_log.reset') }}" aria-label="{{ __('vendor_subscription.payments_log.reset') }}">
+                                <i class="fa-solid fa-rotate"></i>
+                            </a>
+                        @endif
+                    </div>
+                </form>
             </div>
 
             <div class="card-body pt-3">
+                @php
+                    $periodLabel = match (true) {
+                        $dateFrom && $dateTo => __('vendor_subscription.payments_log.period_between', ['from' => $dateFrom, 'to' => $dateTo]),
+                        (bool) $dateFrom     => __('vendor_subscription.payments_log.period_from', ['from' => $dateFrom]),
+                        (bool) $dateTo       => __('vendor_subscription.payments_log.period_to', ['to' => $dateTo]),
+                        default              => __('vendor_subscription.payments_log.period_all'),
+                    };
+                @endphp
+
+                @include('layouts.partials.print-header', [
+                    'title' => __('vendor_subscription.payments_log.title') . ' — ' . $vendorSubscription->title,
+                    'meta'  => [
+                        __('vendor_subscription.fields.vendor') => $vendorSubscription->vendor?->name ?? '-',
+                        __('global.export.period') => $periodLabel,
+                    ],
+                ])
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <span class="text-muted small">{{ $periodLabel }}</span>
+                    <span>
+                        {{ __('vendor_subscription.payments_log.total_paid') }}:
+                        <strong class="text-success" dir="ltr">{{ number_format((float) $summary->payments_total, 2) }}</strong> {{ $vendorSubscription->currency }}
+                        <span class="text-muted small">({{ $summary->payments_count }} {{ __('vendor_subscription.payments_log.count_suffix') }})</span>
+                    </span>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover align-middle mb-0">
                         <thead>
@@ -110,18 +168,19 @@
                                 <th>{{ __('vendor_subscription.fields.paid_amount') }}</th>
                                 <th>{{ __('vendor_subscription.fields.payment_method') }}</th>
                                 <th>{{ __('vendor_subscription.fields.transaction_reference') }}</th>
-                                <th>{{ __('vendor_subscription.fields.attachment') }}</th>
+                                <th class="d-print-none">{{ __('vendor_subscription.fields.attachment') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($vendorSubscription->payments as $payment)
+                            @php $offset = $printing ? 0 : (($payments->firstItem() ?? 1) - 1); @endphp
+                            @forelse($payments as $payment)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $offset + $loop->iteration }}</td>
                                     <td><span dir="ltr">{{ $payment->payment_date?->format('Y-m-d') }}</span></td>
                                     <td><strong class="text-success" dir="ltr">{{ number_format($payment->amount, 2) }}</strong> {{ $vendorSubscription->currency }}</td>
-                                    <td><span class="badge bg-label-info">{{ $payment->payment_method }}</span></td>
+                                    <td><span class="badge bg-label-info">{{ $payment->payment_method_label }}</span></td>
                                     <td><span dir="ltr">{{ $payment->transaction_reference ?? '-' }}</span></td>
-                                    <td>
+                                    <td class="d-print-none">
                                         @if($payment->attachment)
                                             <a href="{{ asset('storage/' . $payment->attachment) }}" target="_blank" class="btn btn-sm btn-icon btn-label-secondary" title="معاينة المرفق" aria-label="معاينة المرفق">
                                                 <i class="fa-solid fa-paperclip"></i>
@@ -135,17 +194,37 @@
                                 <tr>
                                     <td colspan="6" class="text-center py-4 text-muted">
                                         <i class="fa-solid fa-receipt fs-2 d-block mb-2 text-secondary opacity-50"></i>
-                                        لم يتم تسجيل أي دفعات أو تحويلات مادية لهذا الاشتراك بعد
+                                        {{ ($dateFrom || $dateTo) ? __('vendor_subscription.payments_log.empty_period') : __('vendor_subscription.payments_log.empty') }}
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
+                        @if($summary->payments_count > 0)
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2">{{ __('global.export.total') }}</td>
+                                    <td><span dir="ltr">{{ number_format((float) $summary->payments_total, 2) }}</span> {{ $vendorSubscription->currency }}</td>
+                                    <td colspan="2">{{ $summary->payments_count }} {{ __('vendor_subscription.payments_log.count_suffix') }}</td>
+                                    <td class="d-print-none"></td>
+                                </tr>
+                            </tfoot>
+                        @endif
                     </table>
                 </div>
+
+                @unless($printing)
+                    <div class="mt-3 d-print-none">{{ $payments->links() }}</div>
+                @endunless
             </div>
         </div>
     </div>
 </div>
+
+@if($printing)
+    @push('js')
+        <script>window.addEventListener('load', () => window.print());</script>
+    @endpush
+@endif
 
 {{-- Modal: Record Payment --}}
 @if(admin_can('vendor_subscription_update'))

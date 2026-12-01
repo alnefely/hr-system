@@ -9,6 +9,7 @@ use App\Models\Vendor;
 use App\Models\VendorPayment;
 use App\Http\Requests\Admin\RecordVendorPaymentRequest;
 use App\Models\VendorSubscription;
+use App\Services\Export\ExcelExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -138,11 +139,121 @@ class VendorSubscriptionController extends Controller
         return redirect()->route('admin.vendor-subscriptions.index')->with('success', __('vendor_subscription.messages.created'));
     }
 
-    public function show(VendorSubscription $vendorSubscription)
+    /**
+     * تفاصيل الاشتراك + سجل دفعاته.
+     *
+     * السجل مقسّم صفحات وبيتفلتر بفترة (من/إلى) على تاريخ الدفع، ونفس
+     * الفلتر بيتطبق على الطباعة وتصدير Excel. الطباعة بتجيب كل صفوف
+     * الفترة (مش الصفحة الحالية بس) عشان الورقة تبقى كاملة.
+     *
+     * الاستعلامات ثابتة مهما زاد عدد الدفعات: الاشتراك + المورد + الفرع،
+     * وCOUNT/SUM واحد للفترة، وصفحة الدفعات — الجدول مابيعرضش أي علاقة
+     * للدفعة، فمفيش N+1.
+     */
+    public function show(Request $request, VendorSubscription $vendorSubscription)
     {
-        $vendorSubscription->load(['vendor', 'branch', 'creator', 'payments.creator']);
+        $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to'   => ['nullable', 'date'],
+        ]);
 
-        return view('admin.vendor-subscriptions.show', compact('vendorSubscription'));
+        $vendorSubscription->load(['vendor', 'branch']);
+
+        $dateFrom = $request->input('date_from');
+        $dateTo   = $request->input('date_to');
+
+        // لو التاريخين مقلوبين نعدلهم بدل ما نرجّع جدول فاضي
+        if ($dateFrom && $dateTo && $dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+
+        $paymentsQuery = $vendorSubscription->payments()
+            ->when($dateFrom, fn ($q) => $q->whereDate('payment_date', '>=', $dateFrom))
+            ->when($dateTo, fn ($q) => $q->whereDate('payment_date', '<=', $dateTo));
+
+        $summary = (clone $paymentsQuery)
+            ->selectRaw('COUNT(*) as payments_count, COALESCE(SUM(amount), 0) as payments_total')
+            ->first();
+
+        $ordered = (clone $paymentsQuery)->orderByDesc('payment_date')->orderByDesc('id');
+
+        if ($request->get('export') === 'excel') {
+            return $this->exportPayments($vendorSubscription, $ordered, $dateFrom, $dateTo, (float) $summary->payments_total);
+        }
+
+        $printing = $request->boolean('print');
+
+        $payments = $printing
+            ? $ordered->limit(ExcelExportService::MAX_ROWS)->get()
+            : $ordered->paginate(15)->withQueryString();
+
+        return view('admin.vendor-subscriptions.show', compact(
+            'vendorSubscription', 'payments', 'summary', 'dateFrom', 'dateTo', 'printing'
+        ));
+    }
+
+    /** تصدير دفعات الاشتراك في الفترة لملف Excel. */
+    private function exportPayments(VendorSubscription $subscription, $query, ?string $dateFrom, ?string $dateTo, float $total)
+    {
+        $payments = $query->limit(ExcelExportService::MAX_ROWS)->get();
+
+        $headers = [
+            __('global.export.row_no'),
+            __('vendor_subscription.fields.payment_date'),
+            __('vendor_subscription.fields.paid_amount'),
+            __('global.export.currency'),
+            __('vendor_subscription.fields.payment_method'),
+            __('vendor_subscription.fields.transaction_reference'),
+            __('vendor_subscription.fields.invoice_number'),
+            __('global.export.notes'),
+        ];
+
+        $rows = [];
+        foreach ($payments as $i => $payment) {
+            $rows[] = [
+                $i + 1,
+                $payment->payment_date?->format('Y-m-d') ?? '-',
+                number_format((float) $payment->amount, 2),
+                $subscription->currency,
+                $payment->payment_method_label,
+                $payment->transaction_reference ?: '-',
+                $payment->invoice_number ?: '-',
+                $payment->notes ?: '-',
+            ];
+        }
+
+        $totals = [
+            __('global.export.total'),
+            count($payments) . ' ' . __('vendor_subscription.payments_log.count_suffix'),
+            number_format($total, 2),
+            $subscription->currency,
+            '', '', '', '',
+        ];
+
+        $meta = [
+            __('vendor_subscription.singular') => $subscription->title,
+            __('vendor_subscription.fields.vendor') => $subscription->vendor?->name ?? '-',
+            __('global.export.period') => $this->periodLabel($dateFrom, $dateTo),
+        ];
+
+        return ExcelExportService::download(
+            __('vendor_subscription.payments_log.title'),
+            $headers,
+            $rows,
+            $totals,
+            'subscription_' . $subscription->id . '_payments_' . date('Ymd_His'),
+            $meta
+        );
+    }
+
+    private function periodLabel(?string $from, ?string $to): string
+    {
+        return match (true) {
+            $from && $to => __('vendor_subscription.payments_log.period_between', ['from' => $from, 'to' => $to]),
+            (bool) $from => __('vendor_subscription.payments_log.period_from', ['from' => $from]),
+            (bool) $to   => __('vendor_subscription.payments_log.period_to', ['to' => $to]),
+            default      => __('vendor_subscription.payments_log.period_all'),
+        };
     }
 
     public function edit(VendorSubscription $vendorSubscription)

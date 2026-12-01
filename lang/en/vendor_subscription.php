@@ -87,6 +87,24 @@ return [
         'payment_success' => 'Payment recorded and next due date updated successfully',
     ],
 
+    'payments_log' => [
+        'date_from'      => 'From date',
+        'date_to'        => 'To date',
+        'title'          => 'Transfers & payments log',
+        'filter'         => 'Show',
+        'reset'          => 'All periods',
+        'print'          => 'Print',
+        'export_excel'   => 'Export Excel',
+        'total_paid'     => 'Total paid in period',
+        'count_suffix'   => 'payments',
+        'empty'          => 'No payments have been recorded for this subscription yet',
+        'empty_period'   => 'No payments in this period',
+        'period_between' => 'From :from to :to',
+        'period_from'    => 'From :from',
+        'period_to'      => 'Until :to',
+        'period_all'     => 'All periods',
+    ],
+
     'payment_methods' => [
         'bank_transfer' => 'Bank transfer',
         'card'          => 'Card / Visa',

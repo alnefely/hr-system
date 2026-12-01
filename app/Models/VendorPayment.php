@@ -30,6 +30,14 @@ class VendorPayment extends Model
         'payment_date' => 'date',
     ];
 
+    /** اسم طريقة الدفع بلغة الواجهة — لو مفتاح مش معروف يرجع زي ما هو. */
+    public function getPaymentMethodLabelAttribute(): string
+    {
+        $key = 'vendor_subscription.payment_methods.' . $this->payment_method;
+
+        return __($key) === $key ? (string) $this->payment_method : __($key);
+    }
+
     public function subscription()
     {
         return $this->belongsTo(VendorSubscription::class, 'vendor_subscription_id');
