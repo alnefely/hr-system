@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\DB;
  * الترحيل بيتحسب كسلسلة من أول شهر للفرع:
  *
  *     مرحّل(شهر) = إجمالي(الشهر اللي قبله) − مصروف(الشهر اللي قبله)
+ *
+ * المرحّل ممكن يكون بالسالب: العجز بيترحّل ويتخصم من الشهر اللي بعده،
+ * عشان الأرقام تفضل حقيقية (قبل كده العجز كان بيتصفّر ويختفي).
  *     إجمالي(شهر) = مخصص(شهر) + مرحّل(شهر)
  *
  * إعادة الحساب من الأول (مش شهر واحد بس) هي اللي بتخلي تعديل مصروف
@@ -51,7 +54,7 @@ class PettyCashService
      * إعادة حساب سلسلة الترحيل لفرع واحد من أول شهر ليه لحد الشهر المحدد.
      *
      * أول شهر للفرع مرحّله بيفضل زي ما هو (مفيش شهر قبله يتحسب منه).
-     * الشهر اللي مالوش صف بيتعمله صف بس لو فيه متبقي يترحّل.
+     * الشهر اللي مالوش صف بيتعمله صف بس لو فيه فائض أو عجز يترحّل.
      *
      * بيرجع عدد الصفوف اللي اتغيّرت فعلاً.
      */
@@ -94,7 +97,8 @@ class PettyCashService
             while ($this->periodKey($year, $month) < $this->periodKey($toYear, $toMonth)) {
                 $spent = (float) ($spentByPeriod[$this->periodKey($year, $month)] ?? 0);
 
-                $remaining = round(max(0, $previousTotal - $spent), 2);
+                // فائض أو عجز — الاتنين بيترحّلوا زي ما هما
+                $remaining = round($previousTotal - $spent, 2);
 
                 [$year, $month] = $this->nextPeriod($year, $month);
 
@@ -112,8 +116,8 @@ class PettyCashService
                     continue;
                 }
 
-                // مفيش صف للشهر ده: بنعمله بس لو فيه حاجة تترحّل
-                if ($remaining > 0) {
+                // مفيش صف للشهر ده: بنعمله بس لو فيه حاجة تترحّل (فائض أو عجز)
+                if ($remaining != 0) {
                     PettyCashBalance::create([
                         'branch_id'           => $branchId,
                         'year'                => $year,

@@ -54,6 +54,8 @@
                 </p>
                 @if($custodyBalance && $custodyBalance->carried_over_amount > 0)
                     <small class="text-success d-block mt-1" data-bs-toggle="tooltip" title="فائض مرحل تلقائياً من إغلاق الشهر السابق"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i> يتضمن مرحل: <span dir="ltr">{{ number_format($custodyBalance->carried_over_amount, 2) }}</span> {{ $branchCurrency }}</small>
+                @elseif($custodyBalance && $custodyBalance->carried_over_amount < 0)
+                    <small class="text-danger d-block mt-1" data-bs-toggle="tooltip" title="عجز الشهر السابق مرحّل ومخصوم من رصيد الشهر ده"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i> مخصوم منه عجز مرحّل: <span dir="ltr">{{ number_format($custodyBalance->carried_over_amount, 2) }}</span> {{ $branchCurrency }}</small>
                 @endif
 
                 <a href="#" class="small text-info d-inline-block mt-2" data-bs-toggle="modal" data-bs-target="#carryExplainerModal">
@@ -454,7 +456,7 @@
                             <input type="number" step="0.01" min="0" name="allocated_amount" id="custody_modal_allocated_input" class="form-control" value="{{ $custodyBalance?->allocated_amount ?? 0 }}" required placeholder="0.00" dir="ltr" />
                         </div>
 
-                        <div id="custody_modal_carried_alert" class="alert alert-info py-2 mb-3 {{ ($custodyBalance && $custodyBalance->carried_over_amount > 0) ? '' : 'd-none' }}">
+                        <div id="custody_modal_carried_alert" class="alert alert-info py-2 mb-3 {{ ($custodyBalance && (float) $custodyBalance->carried_over_amount != 0) ? '' : 'd-none' }}">
                             <i class="fa-solid fa-info-circle me-1"></i> المبلغ المرحّل من الشهر السابق: 
                             <strong><span dir="ltr" id="custody_modal_carried_val">{{ number_format($custodyBalance?->carried_over_amount ?? 0, 2) }}</span> <span id="custody_modal_carried_curr">{{ $branchCurrency }}</span></strong>
                         </div>
@@ -593,7 +595,7 @@ $(document).ready(function() {
                     $('#custody_modal_allocated_input').val(res.allocated_amount);
                     $('#custody_modal_notes').val(res.notes);
 
-                    if (res.carried_over_amount > 0) {
+                    if (parseFloat(res.carried_over_amount) !== 0) {
                         $('#custody_modal_carried_val').text(parseFloat(res.carried_over_amount).toFixed(2));
                         $('#custody_modal_carried_alert').removeClass('d-none');
                     } else {

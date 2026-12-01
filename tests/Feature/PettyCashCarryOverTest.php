@@ -198,8 +198,8 @@ class PettyCashCarryOverTest extends TestCase
         $this->assertEquals(518, (float) $this->balance(10)->carried_over_amount, 'أكتوبر مااتصححش');
     }
 
-    /** والترحيل بينزل لصفر لو المصروف زاد — مايفضلش على رقم قديم. */
-    public function test_carry_drops_to_zero_when_spending_exceeds_balance(): void
+    /** العجز بيترحّل بالسالب ويتخصم من الشهر اللي بعده — مايتصفّرش. */
+    public function test_deficit_carries_over_as_negative(): void
     {
         $this->seedScenario();
         $this->artisan('petty-cash:carry-over');
@@ -212,8 +212,21 @@ class PettyCashCarryOverTest extends TestCase
 
         $this->artisan('petty-cash:carry-over');
 
-        $this->assertEquals(0, (float) $this->balance(10)->carried_over_amount, 'فضل ترحيل قديم بعد العجز');
-        $this->assertEquals(5000, (float) $this->balance(10)->total_balance);
+        // سبتمبر: 6291 − 6873 = −582
+        $this->assertEquals(-582, (float) $this->balance(10)->carried_over_amount, 'العجز مااترحّلش');
+        $this->assertEquals(4418, (float) $this->balance(10)->total_balance);
+    }
+
+    /** شهر مالوش صف بيتعمله صف لو فيه عجز يترحّل — زي الفائض بالظبط. */
+    public function test_deficit_creates_next_month_row(): void
+    {
+        $this->seedScenario();
+        $this->spend('2026-10-10', 6000);   // أكتوبر: 5418 − 6000 = −582
+
+        $this->artisan('petty-cash:carry-over', ['--year' => 2026, '--month' => 11]);
+
+        $this->assertEquals(-582, (float) $this->balance(11)->carried_over_amount);
+        $this->assertEquals(-582, (float) $this->balance(11)->total_balance);
     }
 
     /** أي صف قديم بدون فرع مابيدخلش في الجمع. */
@@ -384,8 +397,8 @@ class PettyCashCarryOverTest extends TestCase
         $this->assertEquals($row['remaining'], (float) $this->balance(10)->carried_over_amount);
     }
 
-    /** العجز بيتشرح إنه مابيترحّلش. */
-    public function test_explanation_shows_deficit_is_not_carried(): void
+    /** العجز بيتشرح إنه بيترحّل ويتخصم. */
+    public function test_explanation_shows_deficit_is_carried(): void
     {
         $this->seedScenario();
         $this->spend('2026-09-20', 1000);   // سبتمبر بقى عجز 582
