@@ -59,9 +59,41 @@ class EmployeeLeaveController extends Controller
         return view('admin.hr.leaves.index', compact('employees', 'trashCount'));
     }
 
-    public function balances()
+    /**
+     * أرصدة الإجازات لسنة — جدول server-side (صفحات + بحث) بدل ما كل
+     * الموظفين يتحمّلوا مرة واحدة. الأرصدة الافتراضية بتتعمل مع فتح
+     * الصفحة بس، مش مع كل طلب AJAX من الجدول.
+     */
+    public function balances(Request $request)
     {
-        $year = (int) request('year', date('Y'));
+        $year = (int) $request->input('year', date('Y'));
+
+        if ($request->ajax()) {
+            // select صريح: yajra بيعمل join للترتيب باسم الموظف
+            $query = EmployeeLeaveBalance::select('employee_leave_balances.*')
+                ->whereHas('employee')
+                ->with('employee:id,name,employee_code,branch_id')
+                ->where('employee_leave_balances.year', $year);
+
+            $days = fn ($value, string $class) => '<span class="badge ' . $class . '">' . e($value) . ' ' . e(__('leave.days_unit')) . '</span>';
+            $pair = fn ($balance, $used) => $days($balance, 'bg-label-secondary') . ' / ' . $days($used, 'bg-label-warning');
+            $left = fn ($value) => '<strong class="text-success fs-6">' . e($value) . ' ' . e(__('leave.days_unit')) . '</strong>';
+
+            return datatables($query)
+                ->addColumn('employee_html', fn ($row) => '<strong class="d-block text-heading">' . e($row->employee?->name) . '</strong>'
+                    . '<small class="text-muted">' . e($row->employee?->employee_code) . '</small>')
+                ->addColumn('annual_html', fn ($row) => $pair($row->annual_balance, $row->used_annual))
+                ->addColumn('remaining_annual_html', fn ($row) => $left($row->remaining_annual))
+                ->addColumn('casual_html', fn ($row) => $pair($row->casual_balance, $row->used_casual))
+                ->addColumn('remaining_casual_html', fn ($row) => $left($row->remaining_casual))
+                ->addColumn('sick_html', fn ($row) => $pair($row->sick_balance, $row->used_sick))
+                ->addColumn('remaining_sick_html', fn ($row) => $left($row->remaining_sick))
+                ->addColumn('actions', fn ($row) => admin_can('leave_balance_manage')
+                    ? view('admin.hr.leaves.partials.balance-actions', ['bal' => $row])->render()
+                    : '')
+                ->rawColumns(['employee_html', 'annual_html', 'remaining_annual_html', 'casual_html', 'remaining_casual_html', 'sick_html', 'remaining_sick_html', 'actions'])
+                ->make(true);
+        }
 
         // أي موظف نشط مالوش رصيد للسنة دي بيتعمله رصيد افتراضي
         $this->leaves->ensureBalances(
@@ -69,12 +101,7 @@ class EmployeeLeaveController extends Controller
             $year
         );
 
-        $balances = EmployeeLeaveBalance::whereHas('employee')
-            ->with('employee:id,name,employee_code,branch_id')
-            ->where('year', $year)
-            ->get();
-
-        return view('admin.hr.leaves.balances', compact('balances', 'year'));
+        return view('admin.hr.leaves.balances', compact('year'));
     }
 
     public function updateBalance(UpdateLeaveBalanceRequest $request, EmployeeLeaveBalance $balance)

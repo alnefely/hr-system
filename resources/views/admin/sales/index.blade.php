@@ -106,11 +106,11 @@
 
             <div class="col-md-2">
                 <label for="admin_sales_f_customer_id" class="form-label text-muted small mb-1">{{ __('sale.fields.customer') }}</label>
-                <select id="admin_sales_f_customer_id" name="customer_id" class="form-select select2">
+                <select id="admin_sales_f_customer_id" name="customer_id" class="form-select select2" data-ajax-url="{{ route('admin.lookup.customers', ['all' => 1]) }}" data-placeholder="{{ __('global.all') }}">
                     <option value="">{{ __('global.all') }}</option>
-                    @foreach($customers as $c)
-                        <option value="{{ $c->id }}" {{ request('customer_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
-                    @endforeach
+                    @if($selectedCustomer)
+                        <option value="{{ $selectedCustomer->id }}" selected>{{ $selectedCustomer->name }}</option>
+                    @endif
                 </select>
             </div>
 

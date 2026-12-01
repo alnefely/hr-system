@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="card-body pt-3">
-        @include('tasks.partials.view-filters', ['action' => route('admin.tasks.board')])
+        @include('tasks.partials.view-filters', ['action' => route('admin.tasks.board'), 'projectLookup' => route('admin.lookup.projects')])
     </div>
 </div>
 

@@ -7,6 +7,7 @@ return [
     'singular'       => 'Leave Request',
     'create_title'   => 'Submit Leave Request',
     'balances_title' => 'Employee Leave Balances',
+    'days_unit'      => 'days',
     'trash_title'    => 'Leaves Trash',
 
     'fields' => [

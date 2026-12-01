@@ -7,6 +7,7 @@ return [
     'singular'       => 'طلب إجازة',
     'create_title'   => 'تقديم طلب إجازة جديد',
     'balances_title' => 'رصيد الإجازات السنوية للموظفين',
+    'days_unit'      => 'يوم',
     
     'fields' => [
         'employee'       => 'الموظف',

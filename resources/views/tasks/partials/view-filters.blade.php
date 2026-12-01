@@ -1,4 +1,8 @@
-{{-- فلاتر مختصرة للوحة والتقويم. $action, $filters, $projects, $employees (اختياري), $hidden (حقول مخفية زي التبويب والشهر) --}}
+{{--
+    فلاتر مختصرة للوحة والتقويم. $action, $filters, $employees (اختياري), $hidden (حقول مخفية زي التبويب والشهر)
+    المشروع: إما $projectLookup (رابط بحث AJAX) + $selectedProject — للإدارة لأن المشاريع بتكبر،
+    أو $projects (قائمة جاهزة) — البوابة بتبعت collect() فالفلتر بيختفي.
+--}}
 <form action="{{ $action }}" method="GET" class="row g-2 align-items-end">
     @foreach ($hidden ?? [] as $name => $value)
         @if ($value !== null)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif
@@ -7,7 +11,17 @@
         <label for="vf_q" class="form-label small mb-1">{{ __('task.filters.search') }}</label>
         <input type="search" name="q" id="vf_q" class="form-control" value="{{ $filters['q'] ?? '' }}">
     </div>
-    @if ($projects->isNotEmpty())
+    @if (! empty($projectLookup))
+        <div class="col-6 col-md-3">
+            <label for="vf_project" class="form-label small mb-1">{{ __('task.fields.project') }}</label>
+            <select name="project_id" id="vf_project" class="form-select" onchange="this.form.submit()" data-ajax-url="{{ $projectLookup }}" data-placeholder="{{ __('task.filters.all_projects') }}">
+                <option value="">{{ __('task.filters.all_projects') }}</option>
+                @if (! empty($selectedProject))
+                    <option value="{{ $selectedProject->id }}" selected>{{ $selectedProject->name }}</option>
+                @endif
+            </select>
+        </div>
+    @elseif (! empty($projects) && $projects->isNotEmpty())
         <div class="col-6 col-md-3">
             <label for="vf_project" class="form-label small mb-1">{{ __('task.fields.project') }}</label>
             <select name="project_id" id="vf_project" class="form-select" onchange="this.form.submit()">

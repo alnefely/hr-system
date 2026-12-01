@@ -455,6 +455,32 @@ class LibraryTest extends TestCase
         ]);
     }
 
+    /** لوحة التفاصيل بتعرض آخر ١٠ نسخ بس، و"عرض الكل" بيجيبهم كلهم. */
+    public function test_details_limit_versions_until_show_all(): void
+    {
+        $this->actingAs($this->root, 'admin');
+        $file = $this->upload('report.pdf', content: 'v1');
+
+        for ($i = 2; $i <= 12; $i++) {
+            $this->post(route('admin.library.files.versions.store', $file), [
+                'file' => UploadedFile::fake()->createWithContent('report.pdf', "v{$i}"),
+            ], ['Accept' => 'application/json'])->assertOk();
+        }
+
+        // رجوع لنسخة قديمة: الحالية برا آخر ١٠ ولازم تفضل ظاهرة في العنوان
+        $first = LibraryFileVersion::where('file_id', $file->id)->where('version_no', 1)->firstOrFail();
+        $this->postJson(route('admin.library.files.versions.use', [$file, $first->id]))->assertOk();
+
+        $preview = $this->get(route('admin.library.files.show', $file))->assertOk();
+        $this->assertCount(\App\Http\Controllers\Admin\Library\LibraryController::VERSIONS_PREVIEW, $preview->viewData('file')->versions);
+        $preview->assertSee(__('library.show_all_versions', ['count' => 12]));
+        $preview->assertSee(__('library.version_n', ['n' => 1]));
+
+        $all = $this->get(route('admin.library.files.show', [$file, 'all_versions' => 1]))->assertOk();
+        $this->assertCount(12, $all->viewData('file')->versions);
+        $all->assertDontSee(__('library.show_all_versions', ['count' => 12]));
+    }
+
     private function upload(string $name, ?int $folderId = null, string $content = '%PDF-1.4 test'): LibraryFile
     {
         $result = app(\App\Services\Library\LibraryService::class)->upload(

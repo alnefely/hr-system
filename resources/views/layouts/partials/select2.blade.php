@@ -30,6 +30,29 @@
               config.dropdownParent = $modal;
           }
 
+          // قائمة بتكبر مع الوقت (عملاء، مشاريع...): data-ajax-url بيخلي
+          // الخيارات تيجي من السيرفر ٢٠ ٢٠ حسب البحث بدل ما تتحمّل كلها.
+          // الخيار المختار حالياً بيتكتب <option selected> في الـ HTML.
+          // الرد المتوقع: {results: [{id, text}], pagination: {more}}
+          if ($el.data('ajax-url')) {
+              let ar = $('html').attr('lang') === 'ar' || config.dir === 'rtl';
+              config.ajax = {
+                  url: $el.data('ajax-url'),
+                  dataType: 'json',
+                  delay: 250,
+                  cache: true,
+                  data: function (params) {
+                      return { q: params.term || '', page: params.page || 1 };
+                  }
+              };
+              config.language = {
+                  searching: function () { return ar ? 'جاري البحث...' : 'Searching...'; },
+                  loadingMore: function () { return ar ? 'جاري تحميل المزيد...' : 'Loading more...'; },
+                  noResults: function () { return ar ? 'لا توجد نتائج' : 'No results found'; },
+                  errorLoading: function () { return ar ? 'تعذّر تحميل النتائج' : 'Could not load results'; }
+              };
+          }
+
           $el.select2(config);
       });
   };

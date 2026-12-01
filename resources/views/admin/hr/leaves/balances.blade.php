@@ -22,68 +22,38 @@
     </div>
 
     <div class="card-body pt-4">
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>{{ __('leave.fields.employee') }}</th>
-                        <th class="text-center">الإجازات السنوية (المستحق / المستهلك)</th>
-                        <th class="text-center">المتبقي سنوي</th>
-                        <th class="text-center">الإجازات العارضة (المستحق / المستهلك)</th>
-                        <th class="text-center">المتبقي عارضة</th>
-                        <th class="text-center">الإجازات المرضية (المستحق / المستهلك)</th>
-                        <th class="text-center">المتبقي مرضي</th>
-                        @if(admin_can('leave_balance_manage'))
-                            <th class="text-center">{{ __('global.actions') }}</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($balances as $bal)
-                        <tr>
-                            <td>
-                                <strong class="d-block text-heading">{{ $bal->employee?->name }}</strong>
-                                <small class="text-muted">{{ $bal->employee?->employee_code }}</small>
-                            </td>
-                            <td class="text-center">
-                                <span class="badge bg-label-secondary">{{ $bal->annual_balance }} يوم</span> / 
-                                <span class="badge bg-label-warning">{{ $bal->used_annual }} يوم</span>
-                            </td>
-                            <td class="text-center"><strong class="text-success fs-6">{{ $bal->remaining_annual }} يوم</strong></td>
-                            <td class="text-center">
-                                <span class="badge bg-label-secondary">{{ $bal->casual_balance }} يوم</span> / 
-                                <span class="badge bg-label-warning">{{ $bal->used_casual }} يوم</span>
-                            </td>
-                            <td class="text-center"><strong class="text-success fs-6">{{ $bal->remaining_casual }} يوم</strong></td>
-                            <td class="text-center">
-                                <span class="badge bg-label-secondary">{{ $bal->sick_balance }} يوم</span> / 
-                                <span class="badge bg-label-warning">{{ $bal->used_sick }} يوم</span>
-                            </td>
-                            <td class="text-center"><strong class="text-success fs-6">{{ $bal->remaining_sick }} يوم</strong></td>
-                            @if(admin_can('leave_balance_manage'))
-                                <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-primary waves-effect edit-balance-btn"
-                                        data-id="{{ $bal->id }}"
-                                        data-name="{{ $bal->employee?->name }}"
-                                        data-annual="{{ $bal->annual_balance }}"
-                                        data-used-annual="{{ $bal->used_annual }}"
-                                        data-casual="{{ $bal->casual_balance }}"
-                                        data-used-casual="{{ $bal->used_casual }}"
-                                        data-sick="{{ $bal->sick_balance }}"
-                                        data-used-sick="{{ $bal->used_sick }}">
-                                        <i class="fa-solid fa-pen-to-square me-1"></i> تعديل الرصيد
-                                    </button>
-                                </td>
-                            @endif
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-3">لا توجد سجلات رصيد إجازات مسجلة لعام {{ $year }}.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+        @php
+            // الترتيب على أعمدة الجدول الفعلية؛ "المتبقي" محسوب فمالوش ترتيب ولا بحث
+            $columns = [
+                ['data' => 'employee_html', 'name' => 'employee.name'],
+                ['data' => 'annual_html', 'name' => 'annual_balance', 'searchable' => false],
+                ['data' => 'remaining_annual_html', 'name' => 'remaining_annual', 'orderable' => false, 'searchable' => false],
+                ['data' => 'casual_html', 'name' => 'casual_balance', 'searchable' => false],
+                ['data' => 'remaining_casual_html', 'name' => 'remaining_casual', 'orderable' => false, 'searchable' => false],
+                ['data' => 'sick_html', 'name' => 'sick_balance', 'searchable' => false],
+                ['data' => 'remaining_sick_html', 'name' => 'remaining_sick', 'orderable' => false, 'searchable' => false],
+            ];
+            $headers = [
+                __('leave.fields.employee'),
+                'الإجازات السنوية (المستحق / المستهلك)',
+                'المتبقي سنوي',
+                'الإجازات العارضة (المستحق / المستهلك)',
+                'المتبقي عارضة',
+                'الإجازات المرضية (المستحق / المستهلك)',
+                'المتبقي مرضي',
+            ];
+            if (admin_can('leave_balance_manage')) {
+                $columns[] = ['data' => 'actions', 'name' => 'actions', 'orderable' => false, 'searchable' => false];
+                $headers[] = __('global.actions');
+            }
+        @endphp
+
+        <x-dataTable.table
+            :columns="$headers"
+            :fields="$columns"
+            :order="[[0, 'ASC']]"
+            :url="route('admin.leaves.balances', ['year' => $year])"
+        />
     </div>
 </div>
 

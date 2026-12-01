@@ -8,7 +8,7 @@
         @include('tasks.partials.view-switcher', ['routes' => 'admin.tasks', 'current' => 'calendar', 'query' => array_diff_key($filters, ['parent' => 1]), 'canBoard' => admin_can('task_board')])
     </div>
     <div class="card-body pt-3">
-        @include('tasks.partials.view-filters', ['action' => route('admin.tasks.calendar'), 'hidden' => ['month' => request('month')]])
+        @include('tasks.partials.view-filters', ['action' => route('admin.tasks.calendar'), 'projectLookup' => route('admin.lookup.projects'), 'hidden' => ['month' => request('month')]])
     </div>
 </div>
 

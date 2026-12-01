@@ -282,10 +282,10 @@
     // ------------------------------------------------------------------
     const detailsEl = document.getElementById('libDetails');
     const detailsBody = document.getElementById('libDetailsBody');
-    function openDetails(id) {
+    function openDetails(id, allVersions) {
         detailsBody.innerHTML = '<div class="text-center py-5"><span class="spinner-border text-primary" role="status"></span></div>';
         bootstrap.Offcanvas.getOrCreateInstance(detailsEl).show();
-        fetch(routes.base + '/files/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        fetch(routes.base + '/files/' + id + (allVersions ? '?all_versions=1' : ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then((r) => { if (!r.ok) throw new Error(T.failed); return r.text(); })
             .then((html) => {
                 detailsBody.innerHTML = html;
@@ -297,7 +297,7 @@
     // أحداث على مستوى الصفحة (تشمل المحتوى اللي بيتحمّل في لوحة التفاصيل)
     document.addEventListener('click', async (e) => {
         const details = e.target.closest('[data-details]');
-        if (details) { openDetails(details.dataset.details); return; }
+        if (details) { openDetails(details.dataset.details, details.hasAttribute('data-all-versions')); return; }
 
         const preview = e.target.closest('[data-preview]');
         if (preview) { openPreview(preview.dataset.preview, preview.dataset.kind, preview.dataset.name); return; }

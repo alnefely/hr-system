@@ -45,12 +45,13 @@
             </div>
             <div class="col-md-6 col-lg-3">
                 <label for="f_project" class="form-label fw-bold mb-1">{{ __('task.fields.project') }}</label>
-                <select name="project_id" id="f_project" class="form-select select2" onchange="this.form.submit()">
+                <select name="project_id" id="f_project" class="form-select select2" onchange="this.form.submit()" data-ajax-url="{{ route('admin.lookup.projects', ['with_none' => 1]) }}" data-placeholder="{{ __('task.filters.all_projects') }}">
                     <option value="">{{ __('task.filters.all_projects') }}</option>
-                    <option value="none" @selected(($filters['project_id'] ?? null) === 'none')>{{ __('task.filters.no_project') }}</option>
-                    @foreach ($projects as $project)
-                        <option value="{{ $project->id }}" @selected((string) ($filters['project_id'] ?? '') === (string) $project->id)>{{ $project->name }}</option>
-                    @endforeach
+                    @if (($filters['project_id'] ?? null) === 'none')
+                        <option value="none" selected>{{ __('task.filters.no_project') }}</option>
+                    @elseif ($selectedProject)
+                        <option value="{{ $selectedProject->id }}" selected>{{ $selectedProject->name }}</option>
+                    @endif
                 </select>
             </div>
             <div class="col-md-6 col-lg-2">

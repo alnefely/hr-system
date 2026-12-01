@@ -84,7 +84,8 @@ class SaleController extends Controller
                 ->make(true);
         }
 
-        $customers     = Customer::where('is_active', true)->get(['id', 'name']);
+        // العملاء بيتبحث فيهم بـ AJAX (admin.lookup.customers) — هنا المختار بس
+        $selectedCustomer = $this->selectedCustomer($request->input('customer_id'));
         $branches      = Branch::accessible()->where('is_active', true)->get(['id', 'name', 'currency']);
         $salesChannels = SalesChannel::where('is_active', true)->get(['id', 'name']);
 
@@ -167,7 +168,7 @@ class SaleController extends Controller
         }
 
         return view('admin.sales.index', compact(
-            'customers',
+            'selectedCustomer',
             'branches',
             'salesChannels',
             'revenuesByCurrency',
@@ -180,13 +181,13 @@ class SaleController extends Controller
 
     public function create()
     {
-        $customers     = Customer::where('is_active', true)->get(['id', 'name']);
+        $selectedCustomer = $this->selectedCustomer(old('customer_id'));
         $branches      = Branch::accessible()->where('is_active', true)->get(['id', 'name', 'currency']);
         $salesChannels = SalesChannel::where('is_active', true)->get(['id', 'name']);
         
         $nextInvoiceNumber = Sale::nextInvoiceNumber();
 
-        return view('admin.sales.create', compact('customers', 'branches', 'salesChannels', 'nextInvoiceNumber'));
+        return view('admin.sales.create', compact('selectedCustomer', 'branches', 'salesChannels', 'nextInvoiceNumber'));
     }
 
     public function store(SaleRequest $request)
@@ -248,11 +249,11 @@ class SaleController extends Controller
     public function edit(Sale $sale)
     {
         $sale->load('items');
-        $customers     = Customer::where('is_active', true)->get(['id', 'name']);
+        $selectedCustomer = $this->selectedCustomer(old('customer_id', $sale->customer_id));
         $branches      = Branch::accessible()->where('is_active', true)->get(['id', 'name', 'currency']);
         $salesChannels = SalesChannel::where('is_active', true)->get(['id', 'name']);
 
-        return view('admin.sales.edit', compact('sale', 'customers', 'branches', 'salesChannels'));
+        return view('admin.sales.edit', compact('sale', 'selectedCustomer', 'branches', 'salesChannels'));
     }
 
     public function update(SaleRequest $request, Sale $sale)
@@ -402,5 +403,14 @@ class SaleController extends Controller
         if ($rows) {
             SaleItem::insert($rows);
         }
+    }
+
+    /**
+     * العميل المختار حالياً عشان يتكتب <option selected> في القائمة — الباقي
+     * بيتحمّل بالبحث. withTrashed: فاتورة قديمة لعميل اتحذف تفضل تعرض اسمه.
+     */
+    private function selectedCustomer(mixed $id): ?Customer
+    {
+        return $id ? Customer::withTrashed()->find($id, ['id', 'name', 'phone']) : null;
     }
 }

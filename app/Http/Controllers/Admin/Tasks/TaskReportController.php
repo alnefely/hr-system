@@ -35,7 +35,8 @@ class TaskReportController extends Controller
             'employees' => $this->metrics->employees($scope, $period['from'], $period['to']),
             'projects'  => $request->filled('project_id') ? collect() : $this->metrics->projects(Project::query()),
             'overdue'   => $this->metrics->mostOverdue($scope),
-            'projectOptions' => Project::orderBy('name')->get(['id', 'name']),
+            // المشاريع بتتحمّل بالبحث (admin.lookup.projects) — هنا المختار بس
+            'selectedProject' => $request->filled('project_id') ? Project::find($request->integer('project_id'), ['id', 'name']) : null,
             'projectId' => $request->integer('project_id') ?: null,
         ]);
     }

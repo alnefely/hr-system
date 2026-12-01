@@ -39,6 +39,7 @@ return [
     'empty_hint'     => 'Drag and drop files here, or click "Upload files".',
     'version_n'      => 'Version :n',
     'current'        => 'Current',
+    'show_all_versions' => 'Show all versions (:count)',
     'new_version'    => 'Upload a new version',
     'use_version'    => 'Restore this version',
     'version_note_placeholder' => 'What changed? (optional)',

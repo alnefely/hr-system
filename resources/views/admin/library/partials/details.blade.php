@@ -2,7 +2,7 @@
 @php
     $canUpdate = admin_can('library_update');
     $canDownload = admin_can('library_download');
-    $currentVersion = $file->versions->firstWhere('id', $file->current_version_id);
+    $currentVersion = $file->currentVersion;
 @endphp
 
 <div class="d-flex align-items-start gap-3 mb-4">
@@ -118,6 +118,11 @@
             </li>
         @endforeach
     </ul>
+    @if ($file->versions_count > $file->versions->count())
+        <button type="button" class="btn btn-sm btn-label-secondary w-100 mb-4 mt-n2" data-details="{{ $file->id }}" data-all-versions>
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> {{ __('library.show_all_versions', ['count' => $file->versions_count]) }}
+        </button>
+    @endif
 @endunless
 
 {{-- السجل --}}

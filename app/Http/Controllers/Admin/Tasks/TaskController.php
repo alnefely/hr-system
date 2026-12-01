@@ -96,7 +96,7 @@ class TaskController extends Controller
         return view('admin.tasks.index', [
             'filters'    => $filters,
             'stats'      => $this->stats($filters),
-            'projects'   => Project::orderBy('name')->get(['id', 'name', 'code']),
+            'selectedProject' => $this->selectedProject($filters['project_id'] ?? null),
             'employees'  => Employee::active()->orderBy('name')->get(['id', 'name', 'employee_code']),
             'trashCount' => admin_can('task_trash') ? Task::onlyTrashed()->count() : 0,
             'reviewCount' => Task::awaitingReviewBy(admin())->count(),
@@ -144,7 +144,7 @@ class TaskController extends Controller
         return view('admin.tasks.board', [
             'board'     => $boards->board($this->filters->apply(Task::select('tasks.*'), $filters)),
             'filters'   => $filters,
-            'projects'  => Project::orderBy('name')->get(['id', 'name']),
+            'selectedProject' => $this->selectedProject($filters['project_id'] ?? null),
             'employees' => Employee::active()->orderBy('name')->get(['id', 'name']),
             'channel'   => 'tasks-board.' . (BranchScopeResolver::branchId() ?? 'all'),
         ]);
@@ -209,7 +209,7 @@ class TaskController extends Controller
             TaskBoardService::month($request->query('month')),
         ) + [
             'filters'   => $filters,
-            'projects'  => Project::orderBy('name')->get(['id', 'name']),
+            'selectedProject' => $this->selectedProject($filters['project_id'] ?? null),
             'employees' => Employee::active()->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -378,5 +378,14 @@ class TaskController extends Controller
         }
 
         return ($redirect ? redirect($redirect) : back())->with('success', __($successKey));
+    }
+
+    /**
+     * المشروع المختار في الفلتر عشان يتكتب <option selected> — باقي المشاريع
+     * بتتحمّل بالبحث (admin.lookup.projects) بدل ما تتحمّل كلها مع كل فتح.
+     */
+    private function selectedProject(mixed $id): ?Project
+    {
+        return $id && $id !== 'none' ? Project::find((int) $id, ['id', 'name']) : null;
     }
 }

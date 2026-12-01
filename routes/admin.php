@@ -40,6 +40,11 @@ Route::post('/logout', [AuthAdminController::class,'logout'])->name('logout');
 Route::get('/home', [HomeController::class,'home'])->name('home')->middleware('AdminPermission:dashboard_show');
 Route::get('/home/data', [HomeController::class,'dashboardData'])->name('home.data')->middleware('AdminPermission:dashboard_show');
 Route::get('/system-guide', [HomeController::class,'systemGuide'])->name('system-guide')->middleware('AdminPermission:dashboard_show');
+// بحث القوائم المنسدلة اللي بتكبر (Select2 بـ AJAX) — الصلاحية جوّه الكنترولر
+// لأن كل قائمة بتخدم كذا شاشة بصلاحيات مختلفة.
+Route::get('/lookup/customers', [\App\Http\Controllers\Admin\LookupController::class, 'customers'])->name('lookup.customers')->middleware('auth:admin');
+Route::get('/lookup/projects', [\App\Http\Controllers\Admin\LookupController::class, 'projects'])->name('lookup.projects')->middleware('auth:admin');
+
 // صفحة "مالكش صلاحية" للمشرف المسجّل بس — الضيف كان بياخد 500 (الشريط العلوي محتاج مشرف)
 Route::get('/403', [HomeController::class,'error_403'])->name('error_403')->middleware('auth:admin');
 

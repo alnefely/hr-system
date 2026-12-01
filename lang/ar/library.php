@@ -39,6 +39,7 @@ return [
     'empty_hint'     => 'اسحب الملفات وأفلتها هنا، أو اضغط "رفع ملفات".',
     'version_n'      => 'نسخة :n',
     'current'        => 'الحالية',
+    'show_all_versions' => 'عرض كل النسخ (:count)',
     'new_version'    => 'رفع نسخة جديدة',
     'use_version'    => 'الرجوع للنسخة دي',
     'version_note_placeholder' => 'إيه اللي اتغيّر؟ (اختياري)',

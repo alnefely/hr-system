@@ -48,14 +48,26 @@ class LibraryController extends Controller
         ]);
     }
 
-    /** لوحة التفاصيل الجانبية (HTML جاهز) — البيانات والنسخ والوسوم والسجل */
-    public function show(LibraryFile $file)
+    /** النسخ اللي بتظهر في لوحة التفاصيل قبل "عرض الكل". */
+    public const VERSIONS_PREVIEW = 10;
+
+    /**
+     * لوحة التفاصيل الجانبية (HTML جاهز) — البيانات والنسخ والوسوم والسجل.
+     * النسخ: آخر ١٠ بس، و?all_versions=1 بيجيبهم كلهم — ملف بيتعدّل كتير
+     * ممكن يوصل لمئات النسخ.
+     */
+    public function show(Request $request, LibraryFile $file)
     {
-        $file->load([
+        $allVersions = $request->boolean('all_versions');
+
+        $file->loadCount('versions')->load([
             'folder:id,name',
             'tags:id,name',
             'uploader:id,name',
             'editor:id,name',
+            // النسخة الحالية لوحدها: ممكن تكون أقدم من آخر ١٠ (لو رجعت لنسخة قديمة)
+            'currentVersion:id,version_no',
+            'versions' => fn ($q) => $q->unless($allVersions, fn ($q) => $q->limit(self::VERSIONS_PREVIEW)),
             'versions.uploader:id,name',
         ]);
 

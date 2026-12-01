@@ -26,11 +26,11 @@
 
                         <div class="col-md-4">
                             <label for="sale_customer_id" class="form-label">{{ __('sale.fields.customer') }} <x-inputs.help :text="__('sale.hints.customer')" /></label>
-                            <select id="sale_customer_id" name="customer_id" class="form-select select2">
+                            <select id="sale_customer_id" name="customer_id" class="form-select select2" data-ajax-url="{{ route('admin.lookup.customers') }}" data-placeholder="{{ __('sale.direct_customer') }}">
                                 <option value="">{{ __('sale.direct_customer') }}</option>
-                                @foreach($customers as $c)
-                                    <option value="{{ $c->id }}" {{ old('customer_id', $sale->customer_id) == $c->id ? 'selected' : '' }}>{{ $c->name }} ({{ $c->phone ?? '-' }})</option>
-                                @endforeach
+                                @if($selectedCustomer)
+                                    <option value="{{ $selectedCustomer->id }}" selected>{{ \App\Http\Controllers\Admin\LookupController::customerLabel($selectedCustomer) }}</option>
+                                @endif
                             </select>
                         </div>
 
